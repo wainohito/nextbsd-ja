@@ -19,11 +19,11 @@
 
 ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
 
-    sudo pkg add NextBSD-ja-27.0.0.242.20261212.pkg
+    sudo pkg add NextBSD-ja-27.0.0.242.20261220.pkg
 
 日本語入力も使うときは、2つの pkg を同じフォルダに置いて次を実行します（NextBSD-ja も一緒に入ります）。
 
-    sudo pkg add NextBSD-ja-input-27.0.0.242.20261212.pkg
+    sudo pkg add NextBSD-ja-input-27.0.0.242.20261220.pkg
 
 そのあと、ログインし直すか再起動すると日本語になります（システムの言語も日本語に設定されます）。
 
