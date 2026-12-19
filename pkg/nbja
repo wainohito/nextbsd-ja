@@ -1,0 +1,131 @@
+#!/bin/sh
+# nbja apply | restore | status: put NextBSD-ja's files in place, or put
+# back what they replaced. Run as root; the package runs "apply" after it
+# is installed and "restore" before it is removed.
+#
+# apply backs up every file it replaces (once: running it again keeps the
+# first backup) in backup/, and lists what it did in applied: "R path" for
+# a replaced file, "N path" for a new one. Executables and libgnustep-gui
+# (listed in binaries) are put in place only on the NextBSD build named in
+# build; elsewhere only the translations are. It also puts the Japanese
+# fonts in /Local/Library/Fonts, and makes Japanese the system's language
+# (/etc/login.conf), which restore puts back.
+share=/usr/local/share/nextbsd-ja
+P=$share/payload
+B=$share/backup
+A=$share/applied
+SV=/System/Library/CoreServices/SystemVersion.plist
+R=${NBJA_ROOT:-}	# for testing: put the files under this directory instead
+if [ -n "$R" ]; then B=$R/.nbja/backup; A=$R/.nbja/applied; mkdir -p "$R/.nbja"; fi
+
+FONTS=/Local/Library/Fonts
+LC=/etc/login.conf
+ENC=GNUSTEP_STRING_ENCODING=NSUTF8StringEncoding
+
+# The system's language: /etc/login.conf's class "default" (what Language &
+# Region's system language changes), read by login, sshd and loginwindow.
+# getcap(3) takes the first of a capability, so lines put first in the
+# class win: lang, charset, and setenv with GNUstep's string encoding
+# (without it GNUstep uses Latin-1 and Japanese file names fail).
+setlogin() {
+  f=$R$LC
+  [ -f "$f" ] || return 0
+  [ -f "$B$LC.orig" ] && return 0	# done already
+  mkdir -p "$B/etc"; cp -p "$f" "$B$LC.orig"
+  awk -v enc="$ENC" '
+    /^default:/ { indef = 1; n = 0 }
+    indef { blk[++n] = $0; if ($0 !~ /\\$/) { flush(); indef = 0 }; next }
+    { print }
+    function flush(  i, env, v) {
+      env = ""
+      for (i = 1; i <= n; i++)
+        if (env == "" && match(blk[i], /:setenv=[^:]*:/))
+          env = substr(blk[i], RSTART + 8, RLENGTH - 9)
+      if (index(env, "GNUSTEP_STRING_ENCODING=") == 0)
+        env = (env == "" ? enc : env "," enc)
+      print blk[1]
+      print "\t:lang=ja_JP.UTF-8:\\"
+      print "\t:charset=UTF-8:\\"
+      print "\t:setenv=" env ":\\"
+      for (i = 2; i <= n; i++) print blk[i]
+    }' "$B$LC.orig" > "$f.nbja-new" && mv -f "$f.nbja-new" "$f"
+  cp -p "$f" "$B$LC.nbja"
+  cap_mkdb "$f"
+  echo "nbja: the system language is now Japanese (ja_JP.UTF-8)."
+}
+
+unsetlogin() {
+  f=$R$LC
+  [ -f "$B$LC.orig" ] || return 0
+  if cmp -s "$f" "$B$LC.nbja"; then
+    cp -p "$B$LC.orig" "$f.nbja-new" && mv -f "$f.nbja-new" "$f"
+    cap_mkdb "$f"
+  else
+    echo "nbja: $LC was changed after NextBSD-ja set it, so it is left as it is;"
+    echo "nbja: what it said before is in $LC.before-nbja."
+    cp -p "$B$LC.orig" "$f.before-nbja"
+  fi
+}
+
+fonts() {	# the system's font cache, so every user sees the fonts
+  [ -z "$R" ] && fc-cache -f "$FONTS" /System/Library/Fonts >/dev/null 2>&1
+  return 0
+}
+
+key() { sed -n "/<key>$1<\/key>/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}" "$SV"; }
+
+apply() {
+  binok=yes
+  if [ "$(key ProductVersion) $(key ProductBuildVersion)" != "$(cat $share/build)" ]; then
+    binok=no
+    echo "nbja: this is NextBSD $(key ProductVersion) ($(key ProductBuildVersion)), not $(cat $share/build):"
+    echo "nbja: putting only the translations in place, not the apps' programs."
+  fi
+  touch "$A"
+  ( cd "$P" && find . -type f ) | sed 's|^\.||' | while IFS= read -r t; do
+    if [ $binok = no ] && grep -qxF "$t" "$share/binaries"; then
+      continue
+    fi
+    if ! grep -qxF -e "R	$t" -e "N	$t" "$A"; then
+      if [ -e "$R$t" ]; then
+        mkdir -p "$B$(dirname "$t")"
+        cp -p "$R$t" "$B$t"
+        printf 'R\t%s\n' "$t" >> "$A"
+      else
+        printf 'N\t%s\n' "$t" >> "$A"
+      fi
+    fi
+    mkdir -p "$R$(dirname "$t")"
+    cp -p "$P$t" "$R$t.nbja-new" && mv -f "$R$t.nbja-new" "$R$t"
+  done
+  fonts
+  setlogin
+  echo "nbja: done. Log out and in again (or restart) to see NextBSD in Japanese."
+}
+
+restore() {
+  [ -f "$A" ] || return 0
+  tail -r "$A" | while IFS='	' read -r how t; do
+    case $how in
+      R) cp -p "$B$t" "$R$t.nbja-new" && mv -f "$R$t.nbja-new" "$R$t" ;;
+      N) rm -f "$R$t"
+         d=$(dirname "$t")
+         # Remove the directories it made, such as Japanese.lproj.
+         while [ "$d" != / ] && rmdir "$R$d" 2>/dev/null; do d=$(dirname "$d"); done ;;
+    esac
+  done
+  unsetlogin
+  fonts
+  rm -rf "$B" "$A"
+  echo "nbja: the files NextBSD-ja replaced are back as they were."
+}
+
+case $1 in
+  apply) apply ;;
+  restore) restore ;;
+  status)
+    echo "made for: NextBSD $(cat $share/build)"
+    echo "this is:  NextBSD $(key ProductVersion) $(key ProductBuildVersion)"
+    [ -f "$A" ] && echo "in place: $(grep -c . "$A") files ($(grep -c '^R' "$A") replaced, $(grep -c '^N' "$A") new)" || echo "in place: nothing" ;;
+  *) echo "usage: nbja apply | restore | status" >&2; exit 2 ;;
+esac

@@ -1,0 +1,37 @@
+# Dictionary keys, IOKit and defaults values, folder names, app names,
+# locale codes, file name parts, character sets.
+Keyboard/KBController.m:383
+Keyboard/KBController.m:1160
+Keyboard/KBController.m:1161
+Keyboard/KBController.m:1162
+Keyboard/KBXkbRegistry.m:178
+Keyboard/KBXkbRegistry.m:180
+Keyboard/KBConnection.m:90
+Keyboard/KBConnection.m:91
+Keyboard/KBConnection.m:92
+Screenshot/SSController.m:1253
+Screenshot/SSController.m:1254
+Webcam/WCController.m:856
+Welcome/WLController.m:348
+Welcome/WLController.m:588
+Welcome/WLController.m:589
+Welcome/WLController.m:590
+Welcome/WLController.m:591
+Welcome/WLController.m:592
+Welcome/WLController.m:1066
+Welcome/WLController.m:1067
+LanguageRegion/LRController.m:1064
+LanguageRegion/LRController.m:1066
+LanguageRegion/LRLocales.m:119
+LanguageRegion/LRLocales.m:356
+LanguageRegion/LRLocales.m:358
+LanguageRegion/LRLocales.m:361
+LanguageRegion/LRLocales.m:363
+LanguageRegion/LRLocales.m:365
+LanguageRegion/LRLocales.m:610
+Network/NWController.m:175
+Network/NWController.m:214
+Printers/PRCups.m:486
+Printers/PRCups.m:513
+Printers/PRCups.m:538
+Sound/SNController.m:42

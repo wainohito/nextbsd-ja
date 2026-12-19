@@ -1,0 +1,17 @@
+{
+  "_comment": "nextbsd-theme (全アプリのメニューに出るセッション項目とヘルプメニュー)",
+  "Log Out %@…": "%@ をログアウト...",
+  "Restart…": "再起動...",
+  "Shut Down…": "電源オフ...",
+  "Your apps will quit, and any unsaved changes will be lost.": "アプリケーションは終了し、保存していない変更は失われます。",
+  "The login window didn’t answer, so nothing was done.": "ログインウインドウが応答しなかったため、何もしませんでした。",
+  "Log out %@?": "%@ をログアウトしますか?",
+  "Log Out": "ログアウト",
+  "Restart now?": "今すぐ再起動しますか?",
+  "Shut down now?": "今すぐ電源オフにしますか?",
+  "%@ Help": "%@ ヘルプ",
+  "Search": "検索",
+  "NextBSD Help": "NextBSD ヘルプ",
+  "Keyboard Shortcuts": "キーボードショートカット",
+  "Show all results for “%@”": "「%@」の検索結果をすべて表示"
+}

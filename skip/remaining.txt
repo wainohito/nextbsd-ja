@@ -1,0 +1,59 @@
+# Terminal: escape sequences, profile name, pasteboard name
+TerminalParser_VT100.m:999
+TerminalParser_VT100.m:1080
+TerminalPreferences.m:46
+TerminalPreferences.m:213
+TerminalPreferences.m:215
+TerminalPreferences.m:220
+TerminalView.m:2031
+# Browser: JavaScript, HTML, user agent, file names
+BrowserTab.m:150
+BrowserTab.m:241
+WebApp.m:80
+WebApp.m:99
+WebApp.m:221
+WebApp.m:240
+# Help: URLs
+HPPage.m:1021
+HPPage.m:1183
+# Preview: PDF operators, measuring text
+PVImage.m:477
+PVImage.m:484
+PVImage.m:486
+PVImage.m:489
+PVImage.m:494
+PVImage.m:498
+PVImage.m:502
+PVImage.m:504
+PVImage.m:511
+PVViews.m:429
+# Scanner: PDF and config file contents
+SCPDFWriter.m:117
+SCPDFWriter.m:128
+SCPDFWriter.m:143
+SCPDFWriter.m:169
+SCPDFWriter.m:174
+SCPDFWriter.m:176
+SCPDFWriter.m:181
+SCPDFWriter.m:183
+SCPDFWriter.m:194
+SCPDFWriter.m:199
+SCPDFWriter.m:204
+SCPDFWriter.m:207
+SCPDFWriter.m:212
+SCPDFWriter.m:217
+SCPDFWriter.m:222
+SCScanner.m:548
+SCScanner.m:561
+SCScanner.m:564
+# XLibre: X resources, folders, pasteboard names, commands
+URSDecorationMetrics.m:109
+XLPasteboardBridge.m:155
+XLScaleSettings.m:106
+XLScaleSettings.m:111
+XLScaleSettings.m:112
+XLServer.m:199
+XLibreController.m:249
+XLibreController.m:358
+# Video: app name used to find Screenshot
+VDScreenRecording.m:15

@@ -1,0 +1,9 @@
+# tools/get-sources.sh
+/src/
+/apps-installer/
+/ref/
+obj/
+__pycache__/
+.DS_Store
+._*
+*.pkg

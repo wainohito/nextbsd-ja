@@ -1,0 +1,147 @@
+# NextBSD-ja: Japanese for the NextBSD Desktop
+
+[日本語](#日本語) · [English](#english)
+
+## 日本語
+
+[NextBSD](https://github.com/nextbsd) のデスクトップを日本語にするためのものです。アプリ、設定アプリ、Dock、ログインウインドウ、テーマ、ヘルプブック、GNUstep のパネルを日本語に訳し、日本語の行頭禁則を加えます。日本語入力は [nextbsd-japanese-input](https://github.com/wainohito/nextbsd-japanese-input) です。
+
+これは NextBSD の公式のものではありません。訳とプログラムの変更は、NextBSD に提案しています（[nextbsd/nextbsd#903](https://github.com/nextbsd/nextbsd/issues/903)）。
+
+### パッケージ
+
+[Releases](https://github.com/wainohito/nextbsd-ja/releases) に 2つの pkg があります。どちらも NextBSD 27.0.0（ビルド 242）用です。
+
+- `NextBSD-ja-….pkg`：日本語表示（翻訳、ヘルプ、フォント、設定）
+- `NextBSD-ja-input-….pkg`：日本語入力（azooKey + Zenzai／anthy）。NextBSD-ja が必要です
+
+### 入れ方
+
+ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
+
+    sudo pkg add NextBSD-ja-27.0.0.242.20261212.pkg
+
+日本語入力も使うときは、2つの pkg を同じフォルダに置いて次を実行します（NextBSD-ja も一緒に入ります）。
+
+    sudo pkg add NextBSD-ja-input-27.0.0.242.20261212.pkg
+
+そのあと、ログインし直すか再起動すると日本語になります（システムの言語も日本語に設定されます）。
+
+### 中身
+
+- アプリ、設定アプリ、Dock、ログインウインドウ、テーマの日本語化版プログラムと翻訳
+- すべてのヘルプブックの日本語版
+- GNUstep のパネル（プリント、ページレイアウト、検索、スペルなど）の日本語版
+- 日本語の行頭禁則を入れた libgnustep-gui
+- フォント：Noto Sans JP（全ウエイト）と Noto Sans Mono CJK JP（SIL Open Font License）。/Local/Library/Fonts/NotoSansJP に入るので、全ユーザで使えます
+- fontconfig の設定 /etc/fonts/conf.d/61-nextbsd-ja.conf：Inter（システムフォント）にない仮名・漢字は Noto Sans JP、JetBrains Mono（等幅）にない仮名・漢字は Noto Sans Mono CJK JP で表示します
+- /etc/login.conf の default クラス：lang=ja_JP.UTF-8、charset=UTF-8、GNUSTEP_STRING_ENCODING=NSUTF8StringEncoding（これがないと日本語のファイル名が扱えません）
+
+### しくみ
+
+- pkg は `/usr/local/share/nextbsd-ja` にだけファイルを置くので、NextBSD のほかのパッケージとは衝突しません。
+- インストール後に `nbja apply` が動き、置き換えるファイルを `/usr/local/share/nextbsd-ja/backup` にバックアップしてから、日本語化版を所定の場所に置きます。
+- `sudo pkg delete NextBSD-ja` で削除すると、`nbja restore` が動き、元のファイルと /etc/login.conf に戻します。入れたあと /etc/login.conf をほかで書き換えていた場合は、それを残し、元の内容を /etc/login.conf.before-nbja に置きます。
+- プログラム（実行ファイルと libgnustep-gui）を置き換えるのは、NextBSD 27.0.0 ビルド 242 のときだけです。ほかのビルドでは翻訳ファイルだけを入れます（アプリのプログラムが翻訳に対応していないと、英語のままの部分が残ります）。
+- `sudo nbja status` で状態を確認できます。
+
+### 注意
+
+- NextBSD をアップデートすると、アプリのプログラムが英語版に戻ります。そのときは、新しいビルド用の pkg を作り直して入れ直してください。
+- ユーザが自分で入れたアプリ（~/Applications の Browser など）の日本語化は入っていません。
+
+### ソース
+
+各アプリの変更は、NextBSD のリポジトリの fork にあります（[sources.tsv](sources.tsv)）。このリポジトリには、訳語の辞書、用語集、道具、pkg の作り方があります。訳の方針は [glossary.md](glossary.md) にあります。
+
+| リポジトリ | ブランチ |
+|---|---|
+| apps-loginwindow, apps-workspace, nextbsd-theme, apps-dock, apps-settings, apps-terminal, apps-browser, apps-help, apps-preview, apps-scanner, apps-update, apps-video, apps-xlibre, apps-textedit, apps-software, apps-installer | `localization` |
+| libs-gui（行頭禁則） | `kinsoku` |
+
+作り方は [English](#english) の節にあります。
+
+## English
+
+Japanese for the [NextBSD](https://github.com/nextbsd) desktop: its apps,
+settings apps, Dock, login window, theme, help books and GNUstep's panels,
+and kinsoku (East Asian line breaking) in libgnustep-gui. Japanese input
+is [nextbsd-japanese-input](https://github.com/wainohito/nextbsd-japanese-input).
+
+This is not an official NextBSD project. The translations and code
+changes are proposed to NextBSD in
+[nextbsd/nextbsd#903](https://github.com/nextbsd/nextbsd/issues/903).
+
+### Packages
+
+The [Releases](https://github.com/wainohito/nextbsd-ja/releases) have two
+packages, both for NextBSD 27.0.0 build 242: NextBSD-ja (the translations,
+help books, fonts and settings) and NextBSD-ja-input (Japanese input,
+which needs NextBSD-ja). `sudo pkg add` either, then log in again.
+
+NextBSD's pkg installs only /usr/local and /var for packages that are not
+NextBSD's own, so NextBSD-ja keeps its files in /usr/local/share/nextbsd-ja.
+Its post-install script, `nbja apply`, backs up each file it replaces and
+puts the Japanese one in place; pre-deinstall, `nbja restore`, puts the
+backups and /etc/login.conf back. Executables and libgnustep-gui are put
+in place only on the build they were made for; on other builds only the
+translations are.
+
+### What is here
+
+| Path | What |
+|---|---|
+| sources.tsv | the NextBSD repos with Japanese changes: their base commit and the branch in github.com/wainohito/\<repo\> |
+| glossary.md | translation rules and pitfalls (in Japanese) |
+| dict/ | NextBSD's own translations (JSON, English to Japanese), over nextspace-j's |
+| libs-gui/Japanese.lproj | GNUstep's panels and strings in Japanese |
+| tools/ | extracting, wrapping and translating strings; help books; screenshots |
+| skip/ | literals find-ui-strings.py should leave alone |
+| pkg/ | building the NextBSD-ja package (make-pkg.sh, nbja, fontconfig) |
+
+### Translating
+
+NextBSD's apps hard-coded their English. Each repo's `localization`
+branch wraps the text a person reads in NSLocalizedString (or the repo's
+own macro), with English.lproj/Localizable.strings generated from the
+sources and Japanese.lproj/Localizable.strings translated from the
+dictionaries.
+
+```sh
+tools/get-sources.sh          # src/<repo>, apps-installer/, ref/nextspace-j
+tools/extract-all.sh          # regenerate every table: English, then Japanese
+tools/extract-all.sh apps-dock
+```
+
+A translation is looked up in nextspace-j's dictionaries
+(ref/nextspace-j/Localization/Japanese, NeXTSTEP's Japanese terms) first,
+then dict/NextBSD.json, then the app's own dict/APP.json, which wins.
+`tools/missing.py ENGLISH.strings DICT...` lists what no dictionary has;
+`tools/term.py WORD...` shows the term the screens use (for help books).
+For a new app: `tools/find-ui-strings.py` lists the literals that look
+like text, and `tools/wrap-strings.py` wraps the ones kept.
+
+Code that builds "\<lang\>.lproj" by hand must map NSLanguages codes (ja,
+en) to names with GSLanguagesFromLocale(): real sessions have codes.
+
+### Building the package
+
+On NextBSD 27.0.0, as the desktop user, with every localized repo built
+and installed, the help books installed (`tools/help-install.sh`),
+libs-gui's `kinsoku` branch built and installed with libs-gui/Japanese.lproj
+in /System/Library/Libraries/gnustep-gui/Versions/0.32/Resources, and Noto
+Sans JP in ~/Library/Fonts/NotoSansJP:
+
+```sh
+pkg/make-pkg.sh OUTDIR
+```
+
+It takes the installed files, so the package matches what was tested.
+NextBSD-ja-input is built in nextbsd-japanese-input (pkg/make-input-pkg.sh).
+
+## License
+
+The tools, dictionaries and package scripts: MIT (LICENSE). The changes
+in each repo, and libs-gui/Japanese.lproj, are under the license of the
+project they change. nextspace-j's dictionaries: GPL-3.0. The fonts in the
+package: SIL Open Font License.

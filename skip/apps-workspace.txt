@@ -1,0 +1,16 @@
+# Folder names on disk, not titles.
+FVApplication.m:144
+FVApplication.m:145
+FVModel.m:53
+FVModel.m:54
+FVWindow.m:1722
+FVWindow.m:1723
+FVWindow.m:1724
+# Internal keys, file formats and measuring text.
+FVModel.m:550
+FVModel.m:583
+FVInspector.m:196
+FVInspector.m:307
+FVRewind.m:1154
+FVThumbnails.m:227
+FVIconView.m:109

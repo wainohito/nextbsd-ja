@@ -1,0 +1,19 @@
+{
+  "_comment": "TextEdit: text from its gorms (translated at run time by TELocalize) and code",
+  "Reread": "再読み込み",
+  "Add Link...": "リンクを追加...",
+  "Attach Files...": "ファイルを添付...",
+  "Unscript": "元に戻す",
+  "Styles": "スタイル",
+  "Styles Panel...": "スタイルパネル...",
+  "Couldn't Save": "保存できません",
+  "Append BOM": "BOM を付ける",
+  "Link Panel": "リンクパネル",
+  "Text Styles": "テキストスタイル",
+  "Delete backup file": "バックアップを削除",
+  "Don't delete backup file": "バックアップを残す",
+  "Rich text:": "リッチ:",
+  "Plain text:": "標準:",
+  "Unable to open attachement": "添付ファイルを開けません",
+  "Did you save this document first?": "先に書類を保存しましたか?"
+}
