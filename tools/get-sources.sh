@@ -9,11 +9,11 @@
 set -e
 cd "$(dirname "$0")/.."
 F=https://github.com/wainohito
-grep -v '^#' sources.tsv | while read -r repo base branch; do
+grep -v '^#' sources.tsv | while read -r repo base branch up; do
 	case $repo in apps-installer) d=apps-installer ;; *) d=src/$repo ;; esac
 	[ -d "$d" ] && continue
 	git clone -q -b "$branch" "$F/$repo.git" "$d"
-	git -C "$d" remote add upstream "https://github.com/nextbsd/$repo.git"
+	git -C "$d" remote add upstream "https://github.com/$up.git"
 	echo "$d: $branch, on NextBSD $base"
 done
 R=75d9b6f4581d2935ec404a85e6809f0a3a0fb86f

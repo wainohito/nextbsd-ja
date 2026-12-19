@@ -1,18 +1,18 @@
-# repo	NextBSD commit it is based on	branch with the Japanese changes (github.com/wainohito/<repo>)
-apps-loginwindow	bfba46a7	localization
-apps-workspace	c2c5dddd	localization
-nextbsd-theme	241ea3e4	localization
-apps-dock	4e9292ee	localization
-apps-settings	104173d6	localization
-apps-terminal	bb8297fb	localization
-apps-browser	3e32f54d	localization
-apps-help	e4b7a98f	localization
-apps-preview	5d3b735b	localization
-apps-scanner	b792f949	localization
-apps-update	0b7c7fe8	localization
-apps-video	b6be1ce3	localization
-apps-xlibre	fdf495d3	localization
-apps-textedit	3ea71902	localization
-apps-software	5fc99561	localization
-apps-installer	08a49d40	localization
-libs-gui	5280712e	kinsoku
+# repo	NextBSD commit it is based on	branch with the Japanese changes (github.com/wainohito/<repo>)	NextBSD's repo
+apps-loginwindow	bfba46a7	localization	nextbsd/apps-loginwindow
+apps-workspace	c2c5dddd	localization	nextbsd/apps-workspace
+nextbsd-theme	241ea3e4	localization	nextbsd/nextbsd-theme
+apps-dock	4e9292ee	localization	nextbsd/apps-dock
+apps-settings	104173d6	localization	nextbsd/apps-settings
+apps-terminal	bb8297fb	localization	nextbsd/apps-terminal
+apps-browser	3e32f54d	localization	webkit-on-gnustep/apps-browser
+apps-help	e4b7a98f	localization	nextbsd/apps-help
+apps-preview	5d3b735b	localization	nextbsd/apps-preview
+apps-scanner	b792f949	localization	nextbsd/apps-scanner
+apps-update	0b7c7fe8	localization	nextbsd/apps-update
+apps-video	b6be1ce3	localization	nextbsd/apps-video
+apps-xlibre	fdf495d3	localization	nextbsd/apps-xlibre
+apps-textedit	3ea71902	localization	nextbsd/apps-textedit
+apps-software	5fc99561	localization	nextbsd/apps-software
+apps-installer	08a49d40	localization	nextbsd/apps-installer
+libs-gui	5280712e	kinsoku	nextbsd/libs-gui
