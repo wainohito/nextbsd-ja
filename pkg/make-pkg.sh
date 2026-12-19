@@ -1,7 +1,7 @@
 #!/bin/sh
 # make-pkg.sh OUTDIR: build the NextBSD-ja package on NextBSD, from the
-# localized system as it is installed now (after l10n-install.sh,
-# help-install.sh and the libs-gui install).
+# localized system as it is installed now (after tools/l10n-install.sh,
+# tools/help-install.sh and the libs-gui install).
 #
 # The package installs only into /usr/local/share/nextbsd-ja, so it never
 # conflicts with NextBSD's own packages. Its post-install script, nbja
@@ -34,7 +34,7 @@ add() {	# PATH [binary]: copy an installed file or directory into the payload
 
 # Bundles: the executable, English.lproj/Localizable.strings and the whole
 # Japanese.lproj.
-sh "$HOME/src/l10n/l10n-install.sh" -n 2>/dev/null | grep '^/System/' | sort -u |
+sh "$here/../tools/l10n-install.sh" -n 2>/dev/null | grep '^/System/' | sort -u |
 while IFS= read -r b; do
   exe=$(sed -n 's/.*NSExecutable = "*\([^";]*\)"*;.*/\1/p' "$b/Resources/Info-gnustep.plist")
   add "$b/$exe" binary
@@ -42,8 +42,8 @@ while IFS= read -r b; do
   add "$b/Resources/Japanese.lproj"
 done
 
-# Terminal: the one with input method support (nbime/terminal, localized
-# like the rest), so Japanese can be typed in it with NextBSD-ja-input.
+# Terminal: the one with input method support (tools/ime-terminal.sh,
+# localized like the rest), so Japanese can be typed in it with NextBSD-ja-input.
 T=$HOME/Applications/Terminal.app/Terminal
 if [ -x "$T" ] && strings "$T" | grep -q setMarkedText; then
   cp -p "$T" "$P/System/Applications/Terminal.app/Terminal"

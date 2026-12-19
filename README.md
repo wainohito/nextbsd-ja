@@ -126,11 +126,22 @@ en) to names with GSLanguagesFromLocale(): real sessions have codes.
 
 ### Building the package
 
-On NextBSD 27.0.0, as the desktop user, with every localized repo built
-and installed, the help books installed (`tools/help-install.sh`),
-libs-gui's `kinsoku` branch built and installed with libs-gui/Japanese.lproj
-in /System/Library/Libraries/gnustep-gui/Versions/0.32/Resources, and Noto
-Sans JP in ~/Library/Fonts/NotoSansJP:
+On NextBSD 27.0.0, as the desktop user:
+
+```sh
+tools/get-sources.sh
+. tools/env.sh
+for d in src/apps-* src/nextbsd-theme apps-installer; do gmake -C $d; done
+tools/ime-terminal.sh ../nextbsd-japanese-input   # Terminal with Japanese input
+tools/l10n-install.sh -n                          # what it would replace
+tools/l10n-install.sh                             # saves each bundle in ~/l10n-backup first
+tools/help-install.sh
+```
+
+Then build libs-gui's `kinsoku` branch and install it with
+libs-gui/Japanese.lproj in
+/System/Library/Libraries/gnustep-gui/Versions/0.32/Resources, put Noto
+Sans JP in ~/Library/Fonts/NotoSansJP, and:
 
 ```sh
 pkg/make-pkg.sh OUTDIR
@@ -138,6 +149,11 @@ pkg/make-pkg.sh OUTDIR
 
 It takes the installed files, so the package matches what was tested.
 NextBSD-ja-input is built in nextbsd-japanese-input (pkg/make-input-pkg.sh).
+
+`tools/snap.sh APP.app OUTDIR` draws an app's windows to PNG files in
+Japanese (screen grabs are refused); `tools/snap-nolang.sh` does the same
+with the session's own NSLanguages, which holds codes (ja, en), as a real
+login does.
 
 ## License
 
