@@ -606,5 +606,14 @@
   "B&W": "白黒",
   "It isn't a kind of video Video can open": "ビデオで開ける種類のビデオではありません",
   "It has no video or sound": "ビデオもオーディオも入っていません",
-  "yyyy-MM-dd 'at' HH.mm.ss": "yyyy-MM-dd HH.mm.ss"
+  "yyyy-MM-dd 'at' HH.mm.ss": "yyyy-MM-dd HH.mm.ss",
+  "Updating %@ %@…": "%2$@の %1$@ をアップデートしています...",
+  "Installing %@ %@…": "%2$@の %1$@ をインストールしています...",
+  "for this computer": "このコンピュータ用",
+  "for the network": "ネットワーク用",
+  "for you": "自分用",
+  " It runs on %@ computers: it's built for this kind only.": "%@ のコンピュータで動きます: この種類向けにだけビルドしています。",
+  "Update channel:": "アップデートチャンネル:",
+  "change the update channel": "アップデートチャンネルの変更",
+  "The %@ channel has this earlier version. You have NextBSD %@.": "%1$@ チャンネルにあるのはこの以前のバージョンです。現在は NextBSD %2$@ です。"
 }

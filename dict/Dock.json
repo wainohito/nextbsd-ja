@@ -172,5 +172,8 @@
   "Battery": "バッテリー",
   "Keyboard": "キーボード",
   "Date & Time": "日付と時刻",
-  "Network": "ネットワーク"
+  "Network": "ネットワーク",
+  "Pin to taskbar": "タスクバーに固定",
+  "Unpin from taskbar": "タスクバーから外す",
+  "Show password": "パスワードを表示"
 }

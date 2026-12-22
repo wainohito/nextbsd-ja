@@ -1,7 +1,7 @@
 {
   "_comment": "NextBSD terms not in nextspace-j, shared by NextBSD's apps (the settings apps' NBSettings authorization panel among them). Conventions: glossary.md.",
   "Done.": "完了しました。",
-  "Only the user at the computer's screen can change this.": "これを変更できるのは、このコンピュータの画面の前にいるユーザだけです。",
+  "Only the user at the computer's screen can change this.": "画面の前にいるユーザだけが変更できます。",
   "You aren't allowed to change this.": "これを変更する権限がありません。",
   "Click the lock to make changes.": "変更するにはカギをクリックしてください。",
   "Click the lock to prevent further changes.": "カギをクリックすると変更できなくなります。",

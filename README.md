@@ -10,7 +10,7 @@
 
 ### パッケージ
 
-[Releases](https://github.com/wainohito/nextbsd-ja/releases) に 2つの pkg があります。どちらも NextBSD 27.0.0（ビルド 242）用です。
+[Releases](https://github.com/wainohito/nextbsd-ja/releases) に、NextBSD のビルドごとに 2つの pkg があります。いまの NextBSD 27.1.0（ビルド 4）用は 27.1.0.4、前の 27.0.0（ビルド 242）用は 27.0.0.242 です。お使いの NextBSD と同じビルド用のものを入れてください。
 
 - `NextBSD-ja-….pkg`：日本語表示（翻訳、ヘルプ、フォント、設定）
 - `NextBSD-ja-input-….pkg`：日本語入力（azooKey + Zenzai／anthy）。NextBSD-ja が必要です
@@ -19,11 +19,11 @@
 
 ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
 
-    sudo pkg add NextBSD-ja-27.0.0.242.20261220.pkg
+    sudo pkg add NextBSD-ja-27.1.0.4.20261223.pkg
 
 日本語入力も使うときは、2つの pkg を同じフォルダに置いて次を実行します（NextBSD-ja も一緒に入ります）。
 
-    sudo pkg add NextBSD-ja-input-27.0.0.242.20261220.pkg
+    sudo pkg add NextBSD-ja-input-27.1.0.4.20261223.pkg
 
 そのあと、ログインし直すか再起動すると日本語になります（システムの言語も日本語に設定されます）。
 
@@ -42,13 +42,13 @@ ISO から NextBSD をインストールしたあと、pkg をコピーして、
 - pkg は `/usr/local/share/nextbsd-ja` にだけファイルを置くので、NextBSD のほかのパッケージとは衝突しません。
 - インストール後に `nbja apply` が動き、置き換えるファイルを `/usr/local/share/nextbsd-ja/backup` にバックアップしてから、日本語化版を所定の場所に置きます。
 - `sudo pkg delete NextBSD-ja` で削除すると、`nbja restore` が動き、元のファイルと /etc/login.conf に戻します。入れたあと /etc/login.conf をほかで書き換えていた場合は、それを残し、元の内容を /etc/login.conf.before-nbja に置きます。
-- プログラム（実行ファイルと libgnustep-gui）を置き換えるのは、NextBSD 27.0.0 ビルド 242 のときだけです。ほかのビルドでは翻訳ファイルだけを入れます（アプリのプログラムが翻訳に対応していないと、英語のままの部分が残ります）。
+- プログラム（実行ファイルと libgnustep-gui）を置き換えるのは、pkg を作ったのと同じ NextBSD のビルドのときだけです。ほかのビルドでは翻訳ファイルだけを入れます（アプリのプログラムが翻訳に対応していないと、英語のままの部分が残ります）。
 - `sudo nbja status` で状態を確認できます。
 
 ### 注意
 
 - NextBSD をアップデートすると、アプリのプログラムが英語版に戻ります。そのときは、新しいビルド用の pkg を作り直して入れ直してください。
-- ユーザが自分で入れたアプリ（~/Applications の Browser など）の日本語化は入っていません。
+- ユーザが自分で入れたアプリ（~/Applications の Browser など）の日本語化は入っていません。27.1 には Browser が含まれていないので、27.1 用の NextBSD-ja-input には Web ページでの日本語入力（WebKit）も入っていません。
 
 ### ソース
 
@@ -56,8 +56,9 @@ ISO から NextBSD をインストールしたあと、pkg をコピーして、
 
 | リポジトリ | ブランチ |
 |---|---|
-| apps-loginwindow, apps-workspace, nextbsd-theme, apps-dock, apps-settings, apps-terminal, apps-browser, apps-help, apps-preview, apps-scanner, apps-update, apps-video, apps-xlibre, apps-textedit, apps-software, apps-installer | `localization` |
-| libs-gui（行頭禁則） | `kinsoku` |
+| apps-loginwindow, apps-workspace, nextbsd-theme, apps-dock, apps-settings, apps-terminal, apps-help, apps-preview, apps-scanner, apps-update, apps-video, apps-xlibre, apps-textedit, apps-software, apps-installer | `localization-27.1`（27.1.0）、`localization`（27.0.0） |
+| apps-browser | `localization`（27.0.0 のみ） |
+| libs-gui（行頭禁則） | `kinsoku-27.1`（27.1.0）、`kinsoku`（27.0.0） |
 
 作り方は [English](#english) の節にあります。
 
@@ -75,9 +76,12 @@ changes are proposed to NextBSD in
 ### Packages
 
 The [Releases](https://github.com/wainohito/nextbsd-ja/releases) have two
-packages, both for NextBSD 27.0.0 build 242: NextBSD-ja (the translations,
-help books, fonts and settings) and NextBSD-ja-input (Japanese input,
-which needs NextBSD-ja). `sudo pkg add` either, then log in again.
+packages for each NextBSD build: 27.1.0.4 for NextBSD 27.1.0 build 4 (the
+current one), 27.0.0.242 for 27.0.0 build 242. NextBSD-ja has the
+translations, help books, fonts and settings; NextBSD-ja-input, Japanese
+input (it needs NextBSD-ja). `sudo pkg add` either, then log in again.
+27.1 has no Browser of its own, so its NextBSD-ja-input has no WebKit
+part (Japanese in web pages).
 
 NextBSD's pkg installs only /usr/local and /var for packages that are not
 NextBSD's own, so NextBSD-ja keeps its files in /usr/local/share/nextbsd-ja.
@@ -126,19 +130,27 @@ en) to names with GSLanguagesFromLocale(): real sessions have codes.
 
 ### Building the package
 
-On NextBSD 27.0.0, as the desktop user:
+On NextBSD 27.1.0, as the desktop user (sources.tsv names the branches
+for 27.1.0; for 27.0.0, use `localization` and `kinsoku`):
 
 ```sh
 tools/get-sources.sh
 . tools/env.sh
-for d in src/apps-* src/nextbsd-theme apps-installer; do gmake -C $d; done
+# XLibre's xcb headers are in /usr/X11.
+for d in src/apps-* src/nextbsd-theme apps-installer; do
+  [ $d = src/apps-browser ] && continue   # 27.0.0 only
+  PKG_CONFIG_PATH=/usr/X11/lib/pkgconfig gmake -C $d ADDITIONAL_CPPFLAGS=-I/usr/X11/include
+done
 tools/ime-terminal.sh ../nextbsd-japanese-input   # Terminal with Japanese input
 tools/l10n-install.sh -n                          # what it would replace
 tools/l10n-install.sh                             # saves each bundle in ~/l10n-backup first
 tools/help-install.sh
 ```
 
-Then build libs-gui's `kinsoku` branch and install it with
+Then build libs-gui's `kinsoku-27.1` branch (configure with
+`--build=x86_64-unknown-freebsd15.2`, and ICU found as NextBSD's
+lib_FoundationICU, with its headers in /usr/include/_foundation_unicode)
+and install it with
 libs-gui/Japanese.lproj in
 /System/Library/Libraries/gnustep-gui/Versions/0.32/Resources, put Noto
 Sans JP in ~/Library/Fonts/NotoSansJP, and:

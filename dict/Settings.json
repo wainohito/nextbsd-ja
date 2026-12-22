@@ -812,5 +812,7 @@
   "Temperature:": "温度:",
   "Verify:": "確認:",
   "From:": "時間:",
-  "to": "〜"
+  "to": "〜",
+  "Show password": "パスワードを表示",
+  "Recording, %d:%02d · drag it into a document, or click to open": "収録 %d:%02d · 書類にドラッグするか、クリックして開きます"
 }
