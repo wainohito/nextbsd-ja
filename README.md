@@ -8,6 +8,10 @@
 
 これは NextBSD の公式のものではありません。訳とプログラムの変更は、NextBSD に提案しています（[nextbsd/nextbsd#903](https://github.com/nextbsd/nextbsd/issues/903)）。
 
+![ファイルビューア](docs/27.1/workspace.png)
+
+![TextEdit：日本語のファイル名と行頭禁則](docs/27.1/textedit.png)
+
 ### パッケージ
 
 [Releases](https://github.com/wainohito/nextbsd-ja/releases) に、NextBSD のビルドごとに 2つの pkg があります。いまの NextBSD 27.1.0（ビルド 4）用は 27.1.0.4、前の 27.0.0（ビルド 242）用は 27.0.0.242 です。お使いの NextBSD と同じビルド用のものを入れてください。
