@@ -1,0 +1,27 @@
+#!/bin/sh
+# nbwifi apply|remove|status: put BroadcomFMACPCIe.kext where kextd looks for
+# drivers to load by itself (/System/Library/Extensions), or take it away.
+# Run by the NextBSD-wifi-macbook package.
+here=/usr/local/share/nextbsd-wifi-macbook
+K=BroadcomFMACPCIe.kext
+E=/System/Library/Extensions
+rel=$(sysctl -n kern.osrelease)
+case $1 in
+apply)
+	case $rel in 27.0.*) ;; *)
+		echo "nbwifi: made for the NextBSD 27.0 kernel, this is $rel; not put in place." >&2; exit 1 ;;
+	esac
+	rm -rf "$E/.$K.new"
+	cp -R "$here/$K" "$E/.$K.new" && chown -R 0:0 "$E/.$K.new" &&
+	    rm -rf "$E/$K" && mv "$E/.$K.new" "$E/$K" || exit 1
+	echo "nbwifi: done. Restart to use the Wi-Fi of a MacBook with a BCM4350 or BCM43602." ;;
+remove)
+	rm -rf "$E/$K"
+	echo "nbwifi: the driver is gone from the next start." ;;
+status)
+	[ -d "$E/$K" ] && echo "driver: in place" || echo "driver: not in place"
+	kextstat 2>/dev/null | grep -i brcmfmac || echo "loaded: no"
+	pciconf -l 2>/dev/null | grep -iE "vendor=0x14e4 device=0x43(a3|b[abc])" || echo "BCM4350 or BCM43602: not found; this computer has:"
+	pciconf -lv 2>/dev/null | grep -B4 "class *= network" | grep -E "^[a-z]|device  " ;;
+*)	echo "usage: nbwifi apply|remove|status" >&2; exit 64 ;;
+esac

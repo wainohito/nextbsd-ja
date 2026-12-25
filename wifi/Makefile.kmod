@@ -1,0 +1,7 @@
+# if_brcmfmac for PCIe only: the driver without its SDIO half (Raspberry Pi).
+.PATH:	${.CURDIR}/src
+KMOD=	if_brcmfmac
+SRCS=	cfg.c core.c debug.c fwil.c main.c msgbuf.c pcie.c scan.c security.c
+SRCS+=	device_if.h bus_if.h pci_if.h opt_platform.h
+CFLAGS+=	-I${.CURDIR}/src -DBRCMF_NO_SDIO
+.include <bsd.kmod.mk>

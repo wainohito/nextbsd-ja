@@ -19,6 +19,8 @@
 - `NextBSD-ja-….pkg`：日本語表示（翻訳、ヘルプ、フォント、設定）
 - `NextBSD-ja-input-….pkg`：日本語入力（azooKey + Zenzai／anthy）。NextBSD-ja が必要です
 
+ほかに、一部の MacBook の内蔵 Wi-Fi を使えるようにする試験版のドライバ `NextBSD-wifi-macbook-….pkg` があります（日本語化とは別で、27.0.0 用）。対応機種と注意は [wifi/README.md](wifi/README.md) にあります。
+
 ### 入れ方
 
 ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
@@ -106,6 +108,7 @@ translations are.
 | libs-gui/Japanese.lproj | GNUstep's panels and strings in Japanese |
 | tools/ | extracting, wrapping and translating strings; help books; screenshots |
 | skip/ | literals find-ui-strings.py should leave alone |
+| wifi/ | an experimental Wi-Fi driver package for some MacBooks (BCM4350, BCM43602), separate from the Japanese packages |
 | pkg/ | building the NextBSD-ja package (make-pkg.sh, nbja, fontconfig) |
 
 ### Translating

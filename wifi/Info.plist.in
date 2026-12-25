@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>BroadcomFMACPCIe</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.wainohito.driver.BroadcomFMACPCIe</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>BroadcomFMACPCIe</string>
+	<key>CFBundlePackageType</key>
+	<string>KEXT</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.0</string>
+	<key>IOKitPersonalities</key>
+	<dict>
+		<key>BroadcomFMACPCIe</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>io.github.wainohito.driver.BroadcomFMACPCIe</string>
+			<key>IOClass</key>
+			<string>BroadcomFMACPCIe</string>
+			<key>IOPCIPrimaryMatch</key>
+			<string>0x43a314e4 0x43ba14e4 0x43bb14e4 0x43bc14e4</string>
+			<key>IOProbeScore</key>
+			<integer>10000</integer>
+			<key>IOProviderClass</key>
+			<string>IOPCIDevice</string>
+		</dict>
+	</dict>
+	<key>NBSDKernelABIVersion</key>
+	<string>@ABI@</string>
+	<key>NBSDKernelBuildID</key>
+	<string>@ABI@</string>
+	<key>NBSDModuleFile</key>
+	<string>if_brcmfmac.ko</string>
+	<key>NBSDModules</key>
+	<array>
+		<string>if_brcmfmac</string>
+	</array>
+	<key>OSBundleCompatibleVersion</key>
+	<string>1.0</string>
+	<key>OSBundleLibraries</key>
+	<dict>
+		<key>org.nextbsd.kpi.Wlan</key>
+		<string>1.0</string>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,206 @@
+--- a/src/brcmfmac.h
++++ b/src/brcmfmac.h
+@@ -67,7 +67,14 @@
+ /* PCI IDs */
+ #define PCI_VENDOR_BROADCOM 0x14e4
+ #define PCI_DEVICE_BCM4350  0x43a3
++#define PCI_DEVICE_BCM43602 0x43ba
++#define PCI_DEVICE_BCM43602_2G 0x43bb
++#define PCI_DEVICE_BCM43602_5G 0x43bc
+ 
++/* Chip IDs, as ChipCommon has them */
++#define BRCM_CC_4350_CHIP_ID  0x4350
++#define BRCM_CC_43602_CHIP_ID 43602
++
+ /* Device ID table entry */
+ struct brcmf_dev_id {
+ 	uint16_t vendor;
+@@ -408,6 +415,7 @@
+ /* core.c - Chip core management and firmware download */
+ int brcmf_chip_enumerate_cores(struct brcmf_softc *sc);
+ void brcmf_chip_reset(struct brcmf_softc *sc);
++uint32_t brcmf_chip_tcm_ramsize(struct brcmf_softc *sc);
+ int brcmf_chip_enter_download(struct brcmf_softc *sc);
+ void brcmf_chip_exit_download(struct brcmf_softc *sc, uint32_t resetintr);
+ 
+--- a/src/core.c
++++ b/src/core.c
+@@ -49,14 +49,24 @@
+ #define SOCI_SB 0
+ #define SOCI_AI 1
+ 
+-#define BRCM_CC_4350_CHIP_ID 0x4350
+-
+ /* Core IDs (12-bit DMP part numbers from EROM) */
+ #define BCMA_CORE_SOCRAM  0x80e
+ #define BCMA_CORE_80211   0x812
+ #define BCMA_CORE_ARM_CR4 0x83e
+ #define BCMA_CORE_PCIE2   0x83c
+ 
++/* ARM CR4 registers: its memory banks */
++#define ARMCR4_CAP	   0x04
++#define ARMCR4_BANKIDX	   0x40
++#define ARMCR4_BANKINFO	   0x44
++#define ARMCR4_BANKPDA	   0x4c
++#define ARMCR4_TCBANB_MASK 0x0f
++#define ARMCR4_TCBBNB_MASK 0xf0
++#define ARMCR4_TCBBNB_SHIFT 4
++#define ARMCR4_BSZ_MASK	   0x7f
++#define ARMCR4_BSZ_MULT	   8192
++#define ARMCR4_BLK_1K_MASK 0x200
++
+ /* ChipCommon register offsets */
+ #define CC_WATCHDOG 0x80
+ 
+@@ -271,7 +281,8 @@
+ bool
+ brcmf_chip_supported(uint32_t chip)
+ {
+-	return (chip == BRCM_CC_4350_CHIP_ID);
++	return (chip == BRCM_CC_4350_CHIP_ID ||
++	    chip == BRCM_CC_43602_CHIP_ID);
+ }
+ 
+ const char *
+@@ -518,15 +529,54 @@
+ 		    D11_BCMA_IOCTL_PHYCLOCKEN);
+ 	}
+ 
++	/* BCM43602: power up memory banks 5 and 7, as Linux does. */
++	if (sc->chip == BRCM_CC_43602_CHIP_ID) {
++		brcmf_bp_write32(sc, sc->armcore.base + ARMCR4_BANKIDX, 5);
++		brcmf_bp_write32(sc, sc->armcore.base + ARMCR4_BANKPDA, 0);
++		brcmf_bp_write32(sc, sc->armcore.base + ARMCR4_BANKIDX, 7);
++		brcmf_bp_write32(sc, sc->armcore.base + ARMCR4_BANKPDA, 0);
++	}
++
+ 	return (0);
+ }
+ 
+ /*
++ * The size of the ARM CR4's tightly coupled memory, summed over its banks
++ * (Linux's brcmf_chip_tcm_ramsize). Call with the ARM halted.
++ */
++uint32_t
++brcmf_chip_tcm_ramsize(struct brcmf_softc *sc)
++{
++	uint32_t base = sc->armcore.base;
++	uint32_t cap, info, blksize, idx, nbanks, size = 0;
++
++	cap = brcmf_bp_read32(sc, base + ARMCR4_CAP);
++	if (cap == 0xffffffff)
++		return (0);
++	nbanks = (cap & ARMCR4_TCBANB_MASK) +
++	    ((cap & ARMCR4_TCBBNB_MASK) >> ARMCR4_TCBBNB_SHIFT);
++	for (idx = 0; idx < nbanks; idx++) {
++		brcmf_bp_write32(sc, base + ARMCR4_BANKIDX, idx);
++		info = brcmf_bp_read32(sc, base + ARMCR4_BANKINFO);
++		blksize = ARMCR4_BSZ_MULT;
++		if (info & ARMCR4_BLK_1K_MASK)
++			blksize >>= 3;
++		size += ((info & ARMCR4_BSZ_MASK) + 1) * blksize;
++	}
++	return (size);
++}
++
++/*
+  * Exit firmware download state: write reset vector and start ARM.
+  */
+ void
+ brcmf_chip_exit_download(struct brcmf_softc *sc, uint32_t resetintr)
+ {
++	/* BCM43602: its internal memory core needs a reset first (Linux). */
++	if (sc->chip == BRCM_CC_43602_CHIP_ID && sc->ramcore.id != 0 &&
++	    sc->ramcore.wrapbase != 0)
++		brcmf_core_reset(sc, &sc->ramcore, 0, 0, 0);
++
+ 	BRCMF_DBG(sc, "writing reset vector 0x%x to TCM[0]\n", resetintr);
+ 	brcmf_tcm_write32(sc, 0, resetintr);
+ 
+--- a/src/main.c
++++ b/src/main.c
+@@ -43,6 +43,11 @@
+ 
+ static const struct brcmf_dev_id brcmf_devid_table[] = {
+ 	{ PCI_VENDOR_BROADCOM, PCI_DEVICE_BCM4350, "Broadcom BCM4350 WiFi" },
++	{ PCI_VENDOR_BROADCOM, PCI_DEVICE_BCM43602, "Broadcom BCM43602 WiFi" },
++	{ PCI_VENDOR_BROADCOM, PCI_DEVICE_BCM43602_2G,
++	    "Broadcom BCM43602 WiFi (2.4 GHz)" },
++	{ PCI_VENDOR_BROADCOM, PCI_DEVICE_BCM43602_5G,
++	    "Broadcom BCM43602 WiFi (5 GHz)" },
+ 	{ 0, 0, NULL }
+ };
+ 
+@@ -93,6 +98,7 @@
+ 	return (brcmf_pcie_detach(dev));
+ }
+ 
++#ifndef BRCMF_NO_SDIO
+ /* ----------------------------------------------------------------
+  * SDIO bus attachment
+  * ---------------------------------------------------------------- */
+@@ -410,3 +416,4 @@
+ 	mtx_destroy(&sc->ioctl_mtx);
+ 	return (0);
+ }
++#endif /* BRCMF_NO_SDIO */
+--- a/src/pcie.c
++++ b/src/pcie.c
+@@ -129,6 +129,8 @@
+ #define BRCMF_FW_NAME_C2    "brcmfmac4350c2-pcie.bin"
+ #define BRCMF_NVRAM_NAME    "brcmfmac4350-pcie.txt"
+ #define BRCMF_NVRAM_NAME_C2 "brcmfmac4350c2-pcie.txt"
++#define BRCMF_FW_NAME_43602 "brcmfmac43602-pcie.bin"
++#define BRCMF_NVRAM_NAME_43602 "brcmfmac43602-pcie.txt"
+ 
+ /*
+  * BAR0 register access
+@@ -1035,6 +1037,22 @@
+ 	if (error != 0)
+ 		return (error);
+ 
++	/* The BCM4350's memory size is known; ask the BCM43602 for its own. */
++	if (sc->chip == BRCM_CC_43602_CHIP_ID) {
++		sc->ram_size = brcmf_chip_tcm_ramsize(sc);
++		device_printf(sc->dev, "memory: %u KB\n", sc->ram_size / 1024);
++		if (sc->ram_size < 0x80000 || sc->ram_size > 0x200000) {
++			device_printf(sc->dev, "unexpected memory size\n");
++			return (ENXIO);
++		}
++		brcmf_pcie_adjust_ramsize(sc, fw->data, fw->datasize);
++		if (fw->datasize + 4 > sc->ram_size ||
++		    sc->ram_base + sc->ram_size > rman_get_size(sc->tcm_res)) {
++			device_printf(sc->dev, "firmware does not fit\n");
++			return (ENXIO);
++		}
++	}
++
+ 	resetintr = *(const uint32_t *)fw->data;
+ 	brcmf_tcm_copy(sc, sc->ram_base, fw->data, fw->datasize);
+ 
+@@ -1183,7 +1201,10 @@
+ 	BRCMF_DBG(sc, "ram_base=0x%x ram_size=0x%x (%uKB)\n", sc->ram_base,
+ 	    sc->ram_size, sc->ram_size / 1024);
+ 
+-	fwname = (sc->chiprev <= 7) ? BRCMF_FW_NAME_C2 : BRCMF_FW_NAME;
++	if (sc->chip == BRCM_CC_43602_CHIP_ID)
++		fwname = BRCMF_FW_NAME_43602;
++	else
++		fwname = (sc->chiprev <= 7) ? BRCMF_FW_NAME_C2 : BRCMF_FW_NAME;
+ 
+ 	fw = firmware_get(fwname);
+ 	if (fw == NULL) {
+@@ -1196,8 +1217,11 @@
+ 
+ 	{
+ 		const char *nvname;
+-		nvname = (sc->chiprev <= 7) ? BRCMF_NVRAM_NAME_C2 :
+-		    BRCMF_NVRAM_NAME;
++		if (sc->chip == BRCM_CC_43602_CHIP_ID)
++			nvname = BRCMF_NVRAM_NAME_43602;
++		else
++			nvname = (sc->chiprev <= 7) ? BRCMF_NVRAM_NAME_C2 :
++			    BRCMF_NVRAM_NAME;
+ 		nvram = firmware_get(nvname);
+ 		if (nvram != NULL) {
+ 			sc->nvram = brcmf_nvram_parse(nvram->data,
