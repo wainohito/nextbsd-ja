@@ -4,19 +4,33 @@ NextBSD 27.0.0 Public Beta（amd64）には、MacBook の内蔵 Wi-Fi（Broadcom
 
 > **注意：実機ではまだ試していません。** 確かめたのは、ビルドできること、NextBSD 27.0.0（290）のカーネルに読み込めること、入れたり消したりできることまでです。カーネルのドライバなので、起動しなくなることもありえます。下の「起動しなくなったら」を先に読んでください。試した結果は、動いても動かなくても、[Issues](https://github.com/wainohito/nextbsd-ja/issues) で教えてください。
 
-## 対応するチップ
+## 対象の機種
 
-機種名は目安です。同じ年の機種でもチップが違うことがあるので、NextBSD のターミナルで `pciconf -lv` を実行し、`vendor=0x14e4` の `device` で確かめてください。
+**対象は次の機種だけです。** 機種 ID は、macOS なら「このMacについて」→「システムレポート」の「機種ID」で確かめられます。
 
-| チップ | device | 主な機種 | この pkg |
+| 機種 | 機種 ID | チップ（device） | 見込み |
 |---|---|---|---|
-| BCM4350 | 0x43a3 | MacBook 12インチ（2015〜2017）、MacBook Pro 13インチ（2016、2017）の Touch Bar なし | 対応。元のドライバの作者が MacBook Pro 13インチ（2016）で動作を確認 |
-| BCM43602 | 0x43ba〜0x43bc | MacBook Pro 2015、2016〜2017 の Touch Bar つき | 対応（追加したもの。どこでも動作未確認）。802.11n まで |
-| BCM4360 | 0x43a0 | MacBook Air 2013〜2017、MacBook Pro 2013〜2014 | 非対応。公開されたドライバがない |
-| BCM4331、BCM43224、BCM4322 など | 0x4331、0x4353、0x432b | 2012年ごろまでの機種 | 非対応。方式が違い（SoftMAC）、別のドライバが必要 |
-| BCM4364、BCM4355、BCM4377 | 0x4464、0x43dc、0x4488 など | 2018〜2020（T2 チップつき） | 非対応。ファームウェアが macOS の中にしかなく、再配布できない |
+| MacBook 12インチ（2015） | MacBook8,1 | BCM4350（0x43a3） | 期待できる |
+| MacBook 12インチ（2016、2017） | MacBook9,1、MacBook10,1 | BCM4350（0x43a3）のはず。要確認 | 期待できる |
+| MacBook Pro 13インチ（2016、2017）Touch Bar なし | MacBookPro13,1、MacBookPro14,1 | BCM4350（0x43a3） | 期待できる。元のドライバの作者が 2016年の 13インチで動作を確認 |
+| MacBook Pro 13インチ（2015） | MacBookPro12,1 | BCM43602（0x43ba） | 制限あり |
+| MacBook Pro 15インチ（2015） | MacBookPro11,4、MacBookPro11,5 | BCM43602（0x43ba）。11,5 は要確認 | 制限あり |
+| MacBook Pro（2016、2017）Touch Bar つき | MacBookPro13,2、13,3、14,2、14,3 | BCM43602（0x43ba） | 制限が大きい |
 
-非対応の機種では、NextBSD が対応している USB の Wi-Fi アダプタ（Realtek、Ralink など）を使う方法があります。
+- どの機種も、この pkg では動作を確かめていません。
+- **BCM43602 の機種は、動いても 2.4GHz だけになるかもしれません。** Linux でも、同じファームウェアで 5GHz のアクセスポイントが見えない、つながりにくいという報告があります（[12,1](https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1448567)、[Touch Bar つき](https://github.com/Dunedan/mbp-2016-linux#wi-fi)）。この pkg では 802.11n までです。
+- 確実なのはチップの番号です。NextBSD のターミナルで `pciconf -lv` を実行し、`vendor=0x14e4` の行の `device` が `0x43a3` か `0x43ba`〜`0x43bc` なら対象です。
+
+### 対象外の機種
+
+| 機種（目安） | チップ | 理由 |
+|---|---|---|
+| 2018〜2020年の T2 チップつきの機種 | BCM4364、BCM4355、BCM4377 | Linux でも、ファームウェアを macOS から取り出す必要がある。再配布できない |
+| MacBook Air 2013〜2017、MacBook Pro 2013〜2014 | BCM4360 | Linux 用は Broadcom の非公開のドライバ（wl）で、NextBSD では使えない |
+| 2012年ごろまでの機種 | BCM4331、BCM43224、BCM4322 など | 方式が違い、別のドライバの移植が必要 |
+| Apple シリコンの機種 | | この pkg は amd64（Intel）用 |
+
+対象外の機種では、NextBSD が対応している USB の Wi-Fi アダプタ（Realtek、Ralink など）を使う方法があります。
 
 ## 入れ方
 
@@ -48,11 +62,19 @@ An **experimental** driver for the Broadcom Wi-Fi in some MacBooks, which
 the NextBSD 27.0.0 Public Beta (amd64) does not have. Unofficial, and **not
 yet tried on real hardware**: it builds, and loads into build 290's kernel.
 
-It covers the BCM4350 (14e4:43a3; the driver's author runs it on a 2016
-13-inch MacBook Pro) and the BCM43602 (14e4:43ba-43bc; added here from
-Linux's bring-up sequence, 802.11n only for now, untested anywhere). Not
-covered: BCM4360 (no open driver), the SoftMAC chips of about 2012 and
-before, and the 2018-2020 T2 Macs, whose firmware can't be redistributed.
+| Models | Identifier | Chip | Expect |
+|---|---|---|---|
+| MacBook 12-inch 2015 | MacBook8,1 | BCM4350 (14e4:43a3) | good chances |
+| MacBook 12-inch 2016, 2017 | MacBook9,1, 10,1 | BCM4350, to be confirmed | good chances |
+| MacBook Pro 13-inch 2016, 2017 without Touch Bar | MacBookPro13,1, 14,1 | BCM4350 | good chances: the driver's author runs it on a 2016 one |
+| MacBook Pro 2015 | MacBookPro12,1, 11,4, 11,5 (11,5 to be confirmed) | BCM43602 (14e4:43ba) | limited |
+| MacBook Pro 2016, 2017 with Touch Bar | MacBookPro13,2, 13,3, 14,2, 14,3 | BCM43602 | very limited |
+
+BCM43602 support was added here from Linux's bring-up sequence (802.11n
+only). With the same firmware, Linux users report no 5 GHz networks and
+poor connections. `pciconf -lv` shows the chip. Not covered: the T2 Macs of
+2018-2020 (firmware only from macOS), BCM4360 (2013-2017; Linux has only
+Broadcom's closed driver), the SoftMAC chips of about 2012 and before.
 
 `sudo pkg add` it and restart. If the computer no longer starts, type
 `set hint.brcmfmac.0.disabled=1` and `boot` at the loader prompt, then
