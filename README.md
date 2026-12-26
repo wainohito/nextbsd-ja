@@ -14,7 +14,7 @@
 
 ### パッケージ
 
-[Releases](https://github.com/wainohito/nextbsd-ja/releases) に、NextBSD のビルドごとに 2つの pkg があります。Public Beta の NextBSD 27.0.0（ビルド 290）用は 27.0.0.290、開発版の 27.1.0（ビルド 4）用は 27.1.0.4、前の 27.0.0（ビルド 242）用は 27.0.0.242 です。お使いの NextBSD と同じビルド用のものを入れてください。
+[Releases](https://github.com/wainohito/nextbsd-ja/releases) に、NextBSD のビルドごとに 2つの pkg があります。Public Beta の NextBSD 27.0.0（ビルド 290）用は 27.0.0.290、開発版の 27.1.0（ビルド 4）用は 27.1.0.4 です。お使いの NextBSD と同じビルド用のものを入れてください。前の 27.0.0（ビルド 242）用は配布を終了しました。NextBSD を新しくしてからお使いください。
 
 - `NextBSD-ja-….pkg`：日本語表示（翻訳、ヘルプ、フォント、設定）
 - `NextBSD-ja-input-….pkg`：日本語入力（azooKey + Zenzai／anthy）。NextBSD-ja が必要です
@@ -85,8 +85,8 @@ changes are proposed to NextBSD in
 
 The [Releases](https://github.com/wainohito/nextbsd-ja/releases) have two
 packages for each NextBSD build: 27.0.0.290 for the Public Beta, NextBSD
-27.0.0 build 290; 27.1.0.4 for 27.1.0 build 4 (in development);
-27.0.0.242 for 27.0.0 build 242. NextBSD-ja has the
+27.0.0 build 290, and 27.1.0.4 for 27.1.0 build 4 (in development). Those
+for 27.0.0 build 242 are no longer offered: update NextBSD. NextBSD-ja has the
 translations, help books, fonts and settings; NextBSD-ja-input, Japanese
 input (it needs NextBSD-ja). `sudo pkg add` either, then log in again.
 27.0.0 build 290 and 27.1 have no Browser of their own, so their
