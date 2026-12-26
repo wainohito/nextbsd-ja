@@ -25,13 +25,15 @@
 
 ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
 
-    sudo pkg add NextBSD-ja-27.0.0.290.20261225.pkg
+    sudo pkg add NextBSD-ja-27.0.0.290.20261226.pkg
 
 日本語入力も使うときは、2つの pkg を同じフォルダに置いて次を実行します（NextBSD-ja も一緒に入ります）。
 
-    sudo pkg add NextBSD-ja-input-27.0.0.290.20261225.pkg
+    sudo pkg add NextBSD-ja-input-27.0.0.290.20261226.pkg
 
 そのあと、ログインし直すか再起動すると日本語になります（システムの言語も日本語に設定されます）。
+
+前の版から入れ替えるときは、先に `sudo pkg delete NextBSD-ja-input NextBSD-ja` で削除してから、新しい pkg を入れてください（学習と単語登録は残ります）。
 
 ### 中身
 
@@ -171,6 +173,9 @@ pkg/make-pkg.sh OUTDIR
 
 It takes the installed files, so the package matches what was tested.
 NextBSD-ja-input is built in nextbsd-japanese-input (pkg/make-input-pkg.sh).
+
+When only translations changed, `pkg/repack-pkg.sh` makes the new package
+from an earlier one, with the same programs.
 
 `tools/snap.sh APP.app OUTDIR` draws an app's windows to PNG files in
 Japanese (screen grabs are refused); `tools/snap-nolang.sh` does the same
