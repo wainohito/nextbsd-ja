@@ -17,7 +17,7 @@
 [Releases](https://github.com/wainohito/nextbsd-ja/releases) に、NextBSD のビルドごとに 2つの pkg があります。Public Beta の NextBSD 27.0.0（ビルド 290）用は 27.0.0.290、開発版の 27.1.0（ビルド 4）用は 27.1.0.4 です。お使いの NextBSD と同じビルド用のものを入れてください。前の 27.0.0（ビルド 242）用は配布を終了しました。NextBSD を新しくしてからお使いください。
 
 - `NextBSD-ja-….pkg`：日本語表示（翻訳、ヘルプ、フォント、設定）
-- `NextBSD-ja-input-….pkg`：日本語入力（azooKey + Zenzai／anthy）。NextBSD-ja が必要です
+- `NextBSD-ja-input-….pkg`：日本語入力（標準は Mozc、選べば azooKey + Zenzai）。NextBSD-ja が必要です
 
 ほかに、一部の MacBook の内蔵 Wi-Fi を使えるようにする試験版のドライバ `NextBSD-wifi-macbook-….pkg` があります（日本語化とは別で、27.0.0 用）。対応機種と注意は [wifi/README.md](wifi/README.md) にあります。
 
@@ -29,11 +29,11 @@ ISO から NextBSD をインストールしたあと、pkg をコピーして、
 
 日本語入力も使うときは、2つの pkg を同じフォルダに置いて次を実行します（NextBSD-ja も一緒に入ります）。
 
-    sudo pkg add NextBSD-ja-input-27.0.0.290.20261226.pkg
+    sudo pkg add NextBSD-ja-input-27.0.0.290.20261226_1.pkg
 
 そのあと、ログインし直すか再起動すると日本語になります（システムの言語も日本語に設定されます）。
 
-前の版から入れ替えるときは、先に `sudo pkg delete NextBSD-ja-input NextBSD-ja` で削除してから、新しい pkg を入れてください（学習と単語登録は残ります）。
+前の版から入れ替えるときは、先に `sudo pkg delete NextBSD-ja-input NextBSD-ja` で削除してから、新しい pkg を入れてください（学習と単語登録は残ります）。NextBSD-ja の版が同じときは、`sudo pkg delete NextBSD-ja-input` で日本語入力だけを入れ替えられます。
 
 ### 中身
 
