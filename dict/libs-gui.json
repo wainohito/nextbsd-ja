@@ -1,5 +1,6 @@
 {
   "_comment": "GNUstep gui (libs-gui Resources/Japanese.lproj): keys nextspace-j lacks or keeps in English",
+  "Show": "見せる",
   "File Type": "ファイルタイプ",
   "Character Panel": "文字パネル",
   "Could not create data for type.": "このタイプのデータを作成できませんでした。",

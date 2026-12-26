@@ -23,6 +23,7 @@
 | Info / Info Panel... | 情報 / 情報パネル... |
 | Preferences... | 環境設定... |
 | Hide / Hide Others / Show All | 隠す / ほかを隠す / すべてを表示 |
+| Show (libs-gui、Hide の対) | 見せる (「表示」メニューと同じ語にしない) |
 | Quit | 終了 |
 | Services | サービス |
 | Windows | ウインドウ |
