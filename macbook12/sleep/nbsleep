@@ -1,0 +1,38 @@
+#!/bin/sh
+# nbsleep apply|remove|status|lid on|lid off: light sleep for the 12-inch
+# MacBooks (MacBook8,1, 9,1 and 10,1), without S3. "apply" and "remove" are what
+# the package runs; they take effect at the next start.
+here=/usr/local/share/nextbsd-sleep-macbook; O=/var/db/nextbsd-sleep-macbook
+J=/System/Library/LaunchDaemons/io.github.wainohito.s2idled.plist
+LID=/usr/local/etc/s2idle.lid; D="configd wland bluetoothd"
+put() { install -m "$1" -o root -g wheel "$2" "$3.new" && mv -f "$3.new" "$3"; }
+sum() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+case "$1 $2" in
+"apply ")
+	case $(uname -r) in 27.0.*) ;; *) echo "nbsleep: made for NextBSD 27.0; not put in place." >&2; exit 1 ;; esac
+	mkdir -p $O /usr/local/etc; n=0
+	while read -r s d; do
+		now=$(sum /usr/sbin/$d)
+		if [ "$now" = "$(sum $here/$d)" ]; then continue
+		elif [ "$now" = "$s" ]; then cp -p /usr/sbin/$d $O/$d && put 555 $here/$d /usr/sbin/$d || exit 1
+		else echo "nbsleep: /usr/sbin/$d is of another build; left alone. The Dock or Wi-Fi may stop answering after a sleep."; fi
+	done < $here/originals
+	put 644 $here/s2idled.plist $J || exit 1
+	[ -f $O/applied ] || touch $LID $O/applied
+	echo "nbsleep: done. Restart to use it." ;;
+"remove ")
+	rm -f $J $LID
+	for d in $D; do
+		[ -f $O/$d ] && [ "$(sum /usr/sbin/$d)" = "$(sum $here/$d)" ] && put 555 $O/$d /usr/sbin/$d
+	done
+	rm -rf $O; echo "nbsleep: gone from the next start." ;;
+"lid on")	touch $LID; echo "nbsleep: closing the lid puts the Mac to sleep." ;;
+"lid off")	rm -f $LID; echo "nbsleep: closing the lid does nothing." ;;
+"status ")
+	[ -f $LID ] && echo "lid sleep: on" || echo "lid sleep: off"
+	for d in $D; do [ "$(sum /usr/sbin/$d)" = "$(sum $here/$d)" ] && echo "$d: ours" || echo "$d: NextBSD's"; done
+	sysctl hw.s2idle.count hw.s2idle.last_wake hw.s2idle.last_seconds hw.acpi.suspend_state hw.acpi.cpu.cx_lowest
+	grep -E '^[0-9]+ ' /var/log/s2idled.log | tail -8 ;;
+*)	echo "usage: nbsleep apply|remove|status|lid on|lid off" >&2; exit 64 ;;
+esac
+exit 0

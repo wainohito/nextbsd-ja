@@ -1,0 +1,4 @@
+KMOD=	applebtuart
+SRCS=	applebtuart.c
+SRCS+=	acpi_if.h bus_if.h device_if.h pci_if.h uart_if.h opt_acpi.h opt_platform.h opt_uart.h
+.include <bsd.kmod.mk>

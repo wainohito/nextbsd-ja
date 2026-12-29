@@ -1,21 +1,53 @@
---- a/src/brcmfmac.h
-+++ b/src/brcmfmac.h
-@@ -67,7 +67,14 @@
+diff -ruN a/src/brcmfmac.h b/src/brcmfmac.h
+--- a/src/brcmfmac.h	2026-12-30 02:22:02.341957259 +0900
++++ b/src/brcmfmac.h	2026-12-30 02:22:02.341957259 +0900
+@@ -11,6 +11,10 @@
+ #ifndef _BRCMFMAC_H_
+ #define _BRCMFMAC_H_
+ 
++#include <sys/eventhandler.h>
++#include <sys/lock.h>
++#include <sys/sx.h>
++#include <sys/taskqueue.h>
+ #include <sys/types.h>
+ #include <sys/bus.h>
+ #include <sys/malloc.h>
+@@ -67,6 +71,13 @@
  /* PCI IDs */
  #define PCI_VENDOR_BROADCOM 0x14e4
  #define PCI_DEVICE_BCM4350  0x43a3
 +#define PCI_DEVICE_BCM43602 0x43ba
 +#define PCI_DEVICE_BCM43602_2G 0x43bb
 +#define PCI_DEVICE_BCM43602_5G 0x43bc
- 
++
 +/* Chip IDs, as ChipCommon has them */
 +#define BRCM_CC_4350_CHIP_ID  0x4350
 +#define BRCM_CC_43602_CHIP_ID 43602
-+
+ 
  /* Device ID table entry */
  struct brcmf_dev_id {
- 	uint16_t vendor;
-@@ -408,6 +415,7 @@
+@@ -379,6 +390,20 @@
+ 		uint8_t ie[BRCMF_SCAN_IE_MAX];
+ 	} scan_results[BRCMF_SCAN_RESULTS_MAX];
+ 	int scan_nresults;
++
++	/*
++	 * Sleep (PCIe). Kept across the detach and attach around it, so
++	 * these stay last: everything before pm_task is cleared.
++	 */
++	struct timeout_task pm_task;	/* attaches again after a resume */
++	struct taskqueue *pm_tq;
++	struct sx pm_lock;
++	int pm_down;			/* detached for sleep */
++	int pm_hold;			/* asleep or going away: don't attach */
++	int pm_tries;
++	int pm_early;			/* detached by power_suspend_early */
++	eventhandler_tag pm_suspend_tag;
++	eventhandler_tag pm_resume_tag;
+ };
+ 
+ MALLOC_DECLARE(M_BRCMFMAC);
+@@ -408,6 +433,7 @@
  /* core.c - Chip core management and firmware download */
  int brcmf_chip_enumerate_cores(struct brcmf_softc *sc);
  void brcmf_chip_reset(struct brcmf_softc *sc);
@@ -23,8 +55,9 @@
  int brcmf_chip_enter_download(struct brcmf_softc *sc);
  void brcmf_chip_exit_download(struct brcmf_softc *sc, uint32_t resetintr);
  
---- a/src/core.c
-+++ b/src/core.c
+diff -ruN a/src/core.c b/src/core.c
+--- a/src/core.c	2026-12-30 02:22:02.341957259 +0900
++++ b/src/core.c	2026-12-30 02:22:02.341957259 +0900
 @@ -49,14 +49,24 @@
  #define SOCI_SB 0
  #define SOCI_AI 1
@@ -117,9 +150,25 @@
  	BRCMF_DBG(sc, "writing reset vector 0x%x to TCM[0]\n", resetintr);
  	brcmf_tcm_write32(sc, 0, resetintr);
  
---- a/src/main.c
-+++ b/src/main.c
-@@ -43,6 +43,11 @@
+diff -ruN a/src/main.c b/src/main.c
+--- a/src/main.c	2026-12-30 02:22:02.341957259 +0900
++++ b/src/main.c	2026-12-30 02:22:02.341957259 +0900
+@@ -21,6 +21,9 @@
+ #include <sys/kernel.h>
+ #include <sys/malloc.h>
+ #include <sys/module.h>
++#include <sys/priority.h>
++#include <sys/sx.h>
++#include <sys/taskqueue.h>
+ 
+ #include <dev/pci/pcireg.h>
+ #include <dev/pci/pcivar.h>
+@@ -40,16 +43,25 @@
+ static int brcmf_pci_probe(device_t dev);
+ static int brcmf_pci_attach(device_t dev);
+ static int brcmf_pci_detach(device_t dev);
++static int brcmf_pci_suspend(device_t dev);
++static int brcmf_pci_resume(device_t dev);
  
  static const struct brcmf_dev_id brcmf_devid_table[] = {
  	{ PCI_VENDOR_BROADCOM, PCI_DEVICE_BCM4350, "Broadcom BCM4350 WiFi" },
@@ -131,21 +180,205 @@
  	{ 0, 0, NULL }
  };
  
-@@ -93,6 +98,7 @@
- 	return (brcmf_pcie_detach(dev));
+ static device_method_t brcmf_pci_methods[] = { DEVMETHOD(device_probe,
+ 						   brcmf_pci_probe),
+ 	DEVMETHOD(device_attach, brcmf_pci_attach),
+-	DEVMETHOD(device_detach, brcmf_pci_detach), DEVMETHOD_END };
++	DEVMETHOD(device_detach, brcmf_pci_detach),
++	DEVMETHOD(device_suspend, brcmf_pci_suspend),
++	DEVMETHOD(device_resume, brcmf_pci_resume), DEVMETHOD_END };
+ 
+ static driver_t brcmf_pci_driver = { "brcmfmac", brcmf_pci_methods,
+ 	sizeof(struct brcmf_softc) };
+@@ -81,18 +93,150 @@
+ 	return (ENXIO);
+ }
+ 
++/*
++ * Sleep takes the chip's power, and with it the firmware and the rings.
++ * So suspend detaches and resume attaches again, as if the driver had just
++ * been loaded. The attach waits in a task: it reads the firmware from the
++ * disk, which may resume later than this device. The task has its own
++ * thread, because a failed attach drains taskqueue_thread. pm_lock is held
++ * across each change; Giant (newbus) is dropped by whoever sleeps on it.
++ *
++ * A whole-system sleep stops all processes before it suspends the devices,
++ * and with them stopped this detach never ends (seen on a MacBook10,1). So
++ * then it is done from power_suspend_early, which comes before that, and the
++ * attach waits for power_resume. Suspending this device alone (devctl) has
++ * neither event and does both in the device methods.
++ */
++#define BRCMF_PM_DELAY	(2 * hz)
++#define BRCMF_PM_TRIES	5
++
++static void
++brcmf_pci_pm_task(void *arg, int pending)
++{
++	device_t dev = arg;
++	struct brcmf_softc *sc = device_get_softc(dev);
++	int error;
++
++	sx_xlock(&sc->pm_lock);
++	if (!sc->pm_down || sc->pm_hold) {
++		sx_xunlock(&sc->pm_lock);
++		return;
++	}
++	bzero(sc, offsetof(struct brcmf_softc, pm_task));
++	bus_topo_lock();
++	error = brcmf_pcie_attach(dev);
++	bus_topo_unlock();
++	device_printf(dev, "start after sleep: %s (%d)\n",
++	    error == 0 ? "done" : "failed", error);
++	if (error == 0)
++		sc->pm_down = 0;
++	else if (++sc->pm_tries < BRCMF_PM_TRIES)
++		taskqueue_enqueue_timeout(sc->pm_tq, &sc->pm_task,
++		    BRCMF_PM_DELAY);
++	sx_xunlock(&sc->pm_lock);
++}
++
++static void
++brcmf_pci_power_suspend(void *arg)
++{
++	device_t dev = arg;
++	struct brcmf_softc *sc = device_get_softc(dev);
++
++	bus_topo_lock();
++	brcmf_pci_suspend(dev);
++	sc->pm_early = 1;
++	bus_topo_unlock();
++}
++
++static void
++brcmf_pci_power_resume(void *arg)
++{
++	device_t dev = arg;
++	struct brcmf_softc *sc = device_get_softc(dev);
++
++	sc->pm_early = 0;
++	brcmf_pci_resume(dev);
++}
++
++static void
++brcmf_pci_pm_fini(struct brcmf_softc *sc)
++{
++	EVENTHANDLER_DEREGISTER(power_suspend_early, sc->pm_suspend_tag);
++	EVENTHANDLER_DEREGISTER(power_resume, sc->pm_resume_tag);
++	sx_xlock(&sc->pm_lock);
++	sc->pm_hold = 1;
++	sx_xunlock(&sc->pm_lock);
++	while (taskqueue_cancel_timeout(sc->pm_tq, &sc->pm_task, NULL) != 0)
++		taskqueue_drain_timeout(sc->pm_tq, &sc->pm_task);
++	taskqueue_free(sc->pm_tq);
++	sx_destroy(&sc->pm_lock);
++}
++
+ static int
+ brcmf_pci_attach(device_t dev)
+ {
+-	return (brcmf_pcie_attach(dev));
++	struct brcmf_softc *sc = device_get_softc(dev);
++	int error;
++
++	sx_init(&sc->pm_lock, "brcmfmac sleep");
++	sc->pm_tq = taskqueue_create("brcmfmac_pm", M_WAITOK,
++	    taskqueue_thread_enqueue, &sc->pm_tq);
++	TIMEOUT_TASK_INIT(sc->pm_tq, &sc->pm_task, 0, brcmf_pci_pm_task, dev);
++	taskqueue_start_threads(&sc->pm_tq, 1, PWAIT, "%s sleep",
++	    device_get_nameunit(dev));
++	sc->pm_suspend_tag = EVENTHANDLER_REGISTER(power_suspend_early,
++	    brcmf_pci_power_suspend, dev, EVENTHANDLER_PRI_ANY);
++	sc->pm_resume_tag = EVENTHANDLER_REGISTER(power_resume,
++	    brcmf_pci_power_resume, dev, EVENTHANDLER_PRI_ANY);
++	error = brcmf_pcie_attach(dev);
++	if (error != 0)
++		brcmf_pci_pm_fini(sc);
++	return (error);
+ }
+ 
+ static int
+ brcmf_pci_detach(device_t dev)
+ {
+-	return (brcmf_pcie_detach(dev));
++	struct brcmf_softc *sc = device_get_softc(dev);
++
++	brcmf_pci_pm_fini(sc);
++	return (sc->pm_down ? 0 : brcmf_pcie_detach(dev));
++}
++
++static int
++brcmf_pci_suspend(device_t dev)
++{
++	struct brcmf_softc *sc = device_get_softc(dev);
++
++	sx_xlock(&sc->pm_lock);
++	sc->pm_hold = 1;
++	taskqueue_cancel_timeout(sc->pm_tq, &sc->pm_task, NULL);
++	if (!sc->pm_down) {
++		brcmf_pcie_detach(dev);
++		sc->pm_down = 1;
++	}
++	sx_xunlock(&sc->pm_lock);
++	return (0);
++}
++
++static int
++brcmf_pci_resume(device_t dev)
++{
++	struct brcmf_softc *sc = device_get_softc(dev);
++
++	if (sc->pm_early)
++		return (0);	/* power_resume comes later */
++	sx_xlock(&sc->pm_lock);
++	sc->pm_hold = 0;
++	sc->pm_tries = 0;
++	if (sc->pm_down)
++		taskqueue_enqueue_timeout(sc->pm_tq, &sc->pm_task,
++		    BRCMF_PM_DELAY);
++	sx_xunlock(&sc->pm_lock);
++	return (0);
  }
  
 +#ifndef BRCMF_NO_SDIO
  /* ----------------------------------------------------------------
   * SDIO bus attachment
   * ---------------------------------------------------------------- */
-@@ -410,3 +416,4 @@
+@@ -410,3 +554,4 @@
  	mtx_destroy(&sc->ioctl_mtx);
  	return (0);
  }
 +#endif /* BRCMF_NO_SDIO */
---- a/src/pcie.c
-+++ b/src/pcie.c
+diff -ruN a/src/msgbuf.c b/src/msgbuf.c
+--- a/src/msgbuf.c	2026-12-30 02:22:02.341957259 +0900
++++ b/src/msgbuf.c	2026-12-30 02:22:02.341957259 +0900
+@@ -279,7 +279,23 @@
+ static uint16_t
+ brcmf_ring_read_wptr(struct brcmf_softc *sc, struct brcmf_pcie_ringbuf *ring)
+ {
+-	ring->w_ptr = brcmf_tcm_read16(sc, ring->w_idx_addr);
++	uint16_t w;
++
++	/*
++	 * A chip that lost power (sleep) or fell off the bus reads as all
++	 * ones. Taken as an index that is work without end: the watchdog
++	 * would loop in the callout thread for good.
++	 */
++	w = sc->fw_dead ? ring->r_ptr : brcmf_tcm_read16(sc, ring->w_idx_addr);
++	if (w >= ring->depth) {
++		device_printf(sc->dev, "bad ring index 0x%04x, marking dead\n",
++		    w);
++		sc->fw_dead = 1;
++		wakeup(&sc->ioctl_completed);
++		wakeup(&sc->flowring_create_done);
++		w = ring->r_ptr;
++	}
++	ring->w_ptr = w;
+ 	return (ring->w_ptr);
+ }
+ 
+diff -ruN a/src/pcie.c b/src/pcie.c
+--- a/src/pcie.c	2026-12-30 02:22:02.341957259 +0900
++++ b/src/pcie.c	2026-12-30 02:22:02.341957259 +0900
 @@ -129,6 +129,8 @@
  #define BRCMF_FW_NAME_C2    "brcmfmac4350c2-pcie.bin"
  #define BRCMF_NVRAM_NAME    "brcmfmac4350-pcie.txt"

@@ -2,7 +2,9 @@
 
 NextBSD 27.0.0 Public Beta（amd64）には、MacBook の内蔵 Wi-Fi（Broadcom）のドライバが入っていません。これはそれを追加する pkg です。NextBSD の公式のものではありません。
 
-> **注意：実機ではまだ試していません。** 確かめたのは、ビルドできること、NextBSD 27.0.0（290）のカーネルに読み込めること、入れたり消したりできることまでです。カーネルのドライバなので、起動しなくなることもありえます。下の「起動しなくなったら」を先に読んでください。試した結果は、動いても動かなくても、[Issues](https://github.com/wainohito/nextbsd-ja/issues) で教えてください。
+> **注意：試験版です。** 2015年（MacBook8,1）と 2017年（MacBook10,1）の 12インチ MacBook の実機で、接続と、スリープ後の再接続を確かめました（2026年12月30日の版）。ほかの機種ではまだ試していません。カーネルのドライバなので、起動しなくなることもありえます。下の「起動しなくなったら」を先に読んでください。試した結果は、動いても動かなくても、[Issues](https://github.com/wainohito/nextbsd-ja/issues) で教えてください。
+
+12インチ MacBook には、この Wi-Fi とほかのドライバ、日本語化を全部入れた [専用の ISO](../macbook12/README.md) もあります。
 
 ## 対象の機種
 
@@ -10,14 +12,15 @@ NextBSD 27.0.0 Public Beta（amd64）には、MacBook の内蔵 Wi-Fi（Broadcom
 
 | 機種 | 機種 ID | チップ（device） | 見込み |
 |---|---|---|---|
-| MacBook 12インチ（2015） | MacBook8,1 | BCM4350（0x43a3） | 期待できる |
-| MacBook 12インチ（2016、2017） | MacBook9,1、MacBook10,1 | BCM4350（0x43a3）のはず。要確認 | 期待できる |
+| MacBook 12インチ（2015） | MacBook8,1 | BCM4350（0x43a3） | **実機で動作** |
+| MacBook 12インチ（2017） | MacBook10,1 | BCM4350（0x43a3） | **実機で動作** |
+| MacBook 12インチ（2016） | MacBook9,1 | BCM4350（0x43a3）のはず。要確認 | 期待できる |
 | MacBook Pro 13インチ（2016、2017）Touch Bar なし | MacBookPro13,1、MacBookPro14,1 | BCM4350（0x43a3） | 期待できる。元のドライバの作者が 2016年の 13インチで動作を確認 |
 | MacBook Pro 13インチ（2015） | MacBookPro12,1 | BCM43602（0x43ba） | 制限あり |
 | MacBook Pro 15インチ（2015） | MacBookPro11,4、MacBookPro11,5 | BCM43602（0x43ba）。11,5 は要確認 | 制限あり |
 | MacBook Pro（2016、2017）Touch Bar つき | MacBookPro13,2、13,3、14,2、14,3 | BCM43602（0x43ba） | 制限が大きい |
 
-- どの機種も、この pkg では動作を確かめていません。
+- 「実機で動作」のほかは、この pkg では動作を確かめていません。
 - **BCM43602 の機種は、動いても 2.4GHz だけになるかもしれません。** Linux でも、同じファームウェアで 5GHz のアクセスポイントが見えない、つながりにくいという報告があります（[12,1](https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1448567)、[Touch Bar つき](https://github.com/Dunedan/mbp-2016-linux#wi-fi)）。この pkg では 802.11n までです。
 - 確実なのはチップの番号です。NextBSD のターミナルで `pciconf -lv` を実行し、`vendor=0x14e4` の行の `device` が `0x43a3` か `0x43ba`〜`0x43bc` なら対象です。
 
@@ -36,7 +39,7 @@ NextBSD 27.0.0 Public Beta（amd64）には、MacBook の内蔵 Wi-Fi（Broadcom
 
 [Releases](https://github.com/wainohito/nextbsd-ja/releases) の pkg を USB メモリなどでコピーして、ターミナルで次を実行し、再起動します。
 
-    sudo pkg add NextBSD-wifi-macbook-27.0.0.20261225.pkg
+    sudo pkg add NextBSD-wifi-macbook-27.0.0.20261230.1.pkg
 
 再起動するとドライバが自動で読み込まれ、設定アプリの「ネットワーク」に Wi-Fi が出るはずです。`nbwifi status` で、ドライバとチップの状態を確認できます。報告には `nbwifi status` と `dmesg | grep brcmfmac` の結果をつけてください。
 
@@ -59,13 +62,16 @@ NextBSD 27.0 のカーネル専用です。27.1 には入りません。
 ## English
 
 An **experimental** driver for the Broadcom Wi-Fi in some MacBooks, which
-the NextBSD 27.0.0 Public Beta (amd64) does not have. Unofficial, and **not
-yet tried on real hardware**: it builds, and loads into build 290's kernel.
+the NextBSD 27.0.0 Public Beta (amd64) does not have. Unofficial. Tried on a
+MacBook8,1 and a MacBook10,1, where it connects, also again after a sleep
+(the package of 2026-12-30); not on the other models. There is also an
+[ISO for the 12-inch MacBook](../macbook12/README.md) with everything in it.
 
 | Models | Identifier | Chip | Expect |
 |---|---|---|---|
-| MacBook 12-inch 2015 | MacBook8,1 | BCM4350 (14e4:43a3) | good chances |
-| MacBook 12-inch 2016, 2017 | MacBook9,1, 10,1 | BCM4350, to be confirmed | good chances |
+| MacBook 12-inch 2015 | MacBook8,1 | BCM4350 (14e4:43a3) | **works** |
+| MacBook 12-inch 2017 | MacBook10,1 | BCM4350 | **works** |
+| MacBook 12-inch 2016 | MacBook9,1 | BCM4350, to be confirmed | good chances |
 | MacBook Pro 13-inch 2016, 2017 without Touch Bar | MacBookPro13,1, 14,1 | BCM4350 | good chances: the driver's author runs it on a 2016 one |
 | MacBook Pro 2015 | MacBookPro12,1, 11,4, 11,5 (11,5 to be confirmed) | BCM43602 (14e4:43ba) | limited |
 | MacBook Pro 2016, 2017 with Touch Bar | MacBookPro13,2, 13,3, 14,2, 14,3 | BCM43602 | very limited |

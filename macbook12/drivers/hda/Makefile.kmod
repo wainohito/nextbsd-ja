@@ -1,0 +1,4 @@
+KMOD=	applehda
+SRCS=	applehdac.c cs4208.c
+SRCS+=	bus_if.h device_if.h pci_if.h hdac_if.h channel_if.h mixer_if.h opt_snd.h
+.include <bsd.kmod.mk>

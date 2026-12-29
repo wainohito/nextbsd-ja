@@ -1,0 +1,92 @@
+#!/bin/sh
+# nbmacbook apply|remove|status|ssd on|ssd off: for the MacBook8,1 and 10,1:
+# keyboard, trackpad and their function keys, Bluetooth, and (8,1, off until
+# asked for) the internal SSD; for the 8,1 also its sound.
+here=/usr/local/share/nextbsd-macbook81
+KS="AppleSPITopcase.kext AppleBTUART.kext"
+E=/System/Library/Extensions
+C=/boot/loader.conf.d/macbook81.conf
+J=/System/Library/LaunchDaemons/io.github.wainohito.macbook81-btstart.plist
+JK=/System/Library/LaunchDaemons/io.github.wainohito.macbook81-nbkeys.plist
+SPI=$E/Intelspi.kext/Contents/MacOS/Intelspi	# NextBSD's; ours goes in its place
+ORIG=/var/db/nextbsd-macbook81/Intelspi.orig
+ours() { strings "$1" 2>/dev/null | grep -q '^rescued$'; }
+SM=/boot/modules/applenvme.ko
+HM=/boot/modules/applehda.ko	# loaded by macbook81.conf; leaves other Macs alone
+SC=/boot/loader.conf.d/macbook81-ssd.conf
+abi() {
+	case $(sysctl -n kern.osrelease) in 27.0.*) ;; *)
+		echo "nbmacbook: made for the NextBSD 27.0 kernel; not put in place." >&2; exit 1 ;;
+	esac
+}
+case "$1 $2" in
+"apply ")
+	abi
+	for K in $KS; do
+		rm -rf "$E/.$K.new"
+		cp -R "$here/$K" "$E/.$K.new" && chown -R 0:0 "$E/.$K.new" &&
+		    rm -rf "$E/$K" && mv "$E/.$K.new" "$E/$K" || exit 1
+	done
+	mkdir -p /boot/modules && install -o root -g wheel -m 555 "$here/applehda.ko" "$HM" &&
+	    install -o root -g wheel -m 644 "$here/macbook81.conf" "$C" &&
+	    install -o root -g wheel -m 644 "$here/btstart.plist" "$J" &&
+	    install -o root -g wheel -m 644 "$here/nbkeys.plist" "$JK" || exit 1
+	if [ -f "$SPI" ]; then
+		if ! ours "$SPI"; then
+			mkdir -p "${ORIG%/*}" && cp -p "$SPI" "$ORIG" || exit 1
+		fi
+		install -o root -g wheel -m 555 "$here/intelspi.ko" "$SPI.new" && mv "$SPI.new" "$SPI" || exit 1
+	fi
+	echo "nbmacbook: done. Restart to use it."
+	case $(kenv -q smbios.system.product) in
+	MacBook8,1)
+		echo "nbmacbook: for the sound, switch the Mac off and on again; a restart is not enough."
+		[ -f "$SC" ] || echo "nbmacbook: the internal SSD stays hidden; 'nbmacbook ssd on' shows it." ;;
+	esac ;;
+"remove ")
+	for K in $KS; do rm -rf "$E/$K"; done
+	rm -f "$C" "$J" "$JK" "$SM" "$SC" "$HM"
+	if ours "$SPI"; then
+		if [ -f "$ORIG" ]; then
+			install -o root -g wheel -m 555 "$ORIG" "$SPI.new" && mv "$SPI.new" "$SPI" && rm -rf "${ORIG%/*}"
+		else
+			echo "nbmacbook: no copy of NextBSD's Intelspi.kext to put back; reinstall NextBSD-kernel-extensions for it."
+		fi
+	fi
+	echo "nbmacbook: gone from the next start." ;;
+"ssd on")
+	abi
+	mkdir -p /boot/modules && install -o root -g wheel -m 555 "$here/applenvme.ko" "$SM" &&
+	    echo 'applenvme_load="YES"' > "$SC" && chmod 644 "$SC" || exit 1
+	echo "nbmacbook: the internal SSD is there from the next start."
+	echo "nbmacbook: CAREFUL: NextBSD and its Installer can then write to it and erase it." ;;
+"ssd off")
+	rm -f "$SC" "$SM"
+	echo "nbmacbook: the internal SSD is hidden from the next start." ;;
+"status ")
+	for K in $KS; do
+		[ -d "$E/$K" ] && echo "$K: in place" || echo "$K: not in place"
+	done
+	[ -f "$C" ] && echo "loader setting: in place" || echo "loader setting: not in place"
+	ours "$SPI" && echo "Intelspi with the stall fix: in place" || echo "Intelspi with the stall fix: not in place"
+	pgrep -x nbkeys >/dev/null && echo "function keys: running" || echo "function keys: not running"
+	sysctl dev.spi 2>/dev/null | grep rescued
+	case $(kenv -q smbios.system.product) in
+	MacBook8,1) [ -f "$SC" ] && echo "internal SSD: on" || echo "internal SSD: off"
+		case $(sysctl -n dev.mbsnd.0.clock 2>/dev/null) in
+		0) echo "sound: ready" ;;
+		"") echo "sound: driver not loaded" ;;
+		*) echo "sound: codec fault, silent until the Mac is switched off and on" ;;
+		esac ;;
+	*) echo "internal SSD: NextBSD's own driver" ;;
+	esac
+	kextstat | grep -E 'SPI|spi|Bcm5974|FMAC|BTUART' || echo "loaded: no"
+	pciconf -l | grep -E 'vendor=0x8086 device=0x9(ce[36]|d2[7a])|vendor=0x14e4 device=0x43a3|vendor=0x106b'
+	sysctl dev.uart 2>/dev/null | grep -E 'bluetooth|rx_overruns'
+	sysctl dev.nvme 2>/dev/null | grep -E '%desc|num_trackers|num_retries|num_failures'
+	dmesg | grep -iE 'mbsnd|atopcase|intelspi|^spi|bcm5974|hkbd|brcmfmac|^uart|GPIO 36|BTLP|BTPU|nvme|^nda'
+	grep -E 'btuart|uart[0-9]' /var/log/bluetoothd.stderr 2>/dev/null | tail -15
+	tail -3 /var/log/macbook81-btstart.log 2>/dev/null ;;
+*)	echo "usage: nbmacbook apply|remove|status|ssd on|ssd off" >&2; exit 64 ;;
+esac
+exit 0

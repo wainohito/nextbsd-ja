@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>AppleSPITopcase</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.wainohito.driver.AppleSPITopcase</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>AppleSPITopcase</string>
+	<key>CFBundlePackageType</key>
+	<string>KEXT</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.0</string>
+	<key>IOKitPersonalities</key>
+	<dict>
+		<key>AppleSPITopcase</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>io.github.wainohito.driver.AppleSPITopcase</string>
+			<key>IOClass</key>
+			<string>AppleSPITopcase</string>
+			<key>IOPCIPrimaryMatch</key>
+			<string>0x9ce68086 0x9d2a8086</string>
+			<key>IOProbeScore</key>
+			<integer>20000</integer>
+			<key>IOProviderClass</key>
+			<string>IOPCIDevice</string>
+		</dict>
+	</dict>
+	<key>NBSDKernelABIVersion</key>
+	<string>27.0</string>
+	<key>NBSDKernelBuildID</key>
+	<string>27.0</string>
+	<key>NBSDModuleFile</key>
+	<string>atopcase.ko</string>
+	<key>NBSDModules</key>
+	<array>
+		<string>atopcase</string>
+	</array>
+	<key>OSBundleCompatibleVersion</key>
+	<string>1.0</string>
+	<key>OSBundleLibraries</key>
+	<dict>
+		<key>org.nextbsd.driver.Bcm5974</key>
+		<string>1.0</string>
+		<key>org.nextbsd.driver.Intelspi</key>
+		<string>1.0</string>
+		<key>org.nextbsd.driver.SPIBus</key>
+		<string>1.0</string>
+	</dict>
+</dict>
+</plist>

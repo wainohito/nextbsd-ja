@@ -1,0 +1,16 @@
+#!/bin/sh
+# nbkeepstick: stops NextBSD from ejecting the USB stick it runs from at logout.
+# (diskarbitrationd gives removable disks to the console user and ejects them at
+# logout; it doesn't notice that ZFS root is on one. A volume named in /etc/fstab
+# makes the disk a system disk.) Run as root; takes effect at the next start.
+[ "$(id -u)" = 0 ] || { echo "nbkeepstick: run it with sudo" >&2; exit 1; }
+pool=$(mount -p | awk '$2=="/"{sub("/.*","",$1);print $1}')
+part=$(zpool status -P "$pool" | grep -oE '/dev/[a-z]+[0-9]+p[0-9]+' | head -1)
+disk=$(echo "$part" | sed -E 's,^/dev/,,; s,p[0-9]+$,,')
+[ -n "$disk" ] || { echo "nbkeepstick: can't tell which disk NextBSD is on" >&2; exit 1; }
+uuid=$(gpart list "$disk" | awk '/rawuuid:/{u=$2} $1=="type:"&&$2=="efi"{print toupper(u);exit}')
+[ -n "$uuid" ] || { echo "nbkeepstick: no EFI partition on $disk" >&2; exit 1; }
+if grep -q "$uuid" /etc/fstab 2>/dev/null; then echo "nbkeepstick: already set for $disk"; exit 0; fi
+[ -f /etc/fstab ] && cp -p /etc/fstab /etc/fstab.before-nbkeepstick
+printf '# nbkeepstick: do not eject the disk NextBSD runs from at logout\nUUID=%s\t/boot/efi\tmsdosfs\tro,noauto\t0\t0\n' "$uuid" >> /etc/fstab
+echo "nbkeepstick: set for $disk ($uuid). Restart once with: sudo shutdown -r now"

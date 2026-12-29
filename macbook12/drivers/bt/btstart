@@ -1,0 +1,17 @@
+#!/bin/sh
+# Run once at boot by launchd.  bluetoothd looks for UART controllers only when
+# it starts, and kextd may load the driver after that: start it again then.
+i=0
+while [ $i -lt 90 ]; do
+	if sysctl -aN dev.uart 2>/dev/null | grep -q 'bluetooth\.compat$'; then
+		sleep 4
+		pgrep -x btuart >/dev/null && exit 0
+		if pgrep -x bluetoothd >/dev/null; then
+			echo "btstart: starting bluetoothd again"
+			pkill -x bluetoothd	# launchd keeps it alive
+			exit 0
+		fi
+	fi
+	i=$((i + 1)); sleep 1
+done
+echo "btstart: no Bluetooth UART"

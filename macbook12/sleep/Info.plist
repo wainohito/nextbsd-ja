@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>S2Idle</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.wainohito.driver.S2Idle</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>S2Idle</string>
+	<key>CFBundlePackageType</key>
+	<string>KEXT</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.0</string>
+	<key>NBSDKernelABIVersion</key>
+	<string>27.0</string>
+	<key>NBSDKernelBuildID</key>
+	<string>27.0</string>
+	<key>NBSDModuleFile</key>
+	<string>s2idle.ko</string>
+	<key>NBSDModules</key>
+	<array>
+		<string>s2idle</string>
+	</array>
+	<key>OSBundleCompatibleVersion</key>
+	<string>1.0</string>
+</dict>
+</plist>

@@ -21,6 +21,10 @@
 
 ほかに、一部の MacBook の内蔵 Wi-Fi を使えるようにする試験版のドライバ `NextBSD-wifi-macbook-….pkg` があります（日本語化とは別で、27.0.0 用）。対応機種と注意は [wifi/README.md](wifi/README.md) にあります。
 
+#### MacBook 12インチ専用の ISO（試験版）
+
+12インチ MacBook（2015〜2017年）用に、日本語化とドライバ（Wi-Fi、キーボード、トラックパッド、Bluetooth、音、内蔵 SSD、フタを閉じるスリープ）を全部入れた ISO があります。USB メモリから起動して、そのまま日本語でインストールできます。使い方と注意は [macbook12/README.md](macbook12/README.md) にあります。
+
 ### 入れ方
 
 ISO から NextBSD をインストールしたあと、pkg をコピーして、ターミナルで次を実行します。
@@ -111,6 +115,7 @@ translations are.
 | tools/ | extracting, wrapping and translating strings; help books; screenshots |
 | skip/ | literals find-ui-strings.py should leave alone |
 | wifi/ | an experimental Wi-Fi driver package for some MacBooks (BCM4350, BCM43602), separate from the Japanese packages |
+| macbook12/ | an experimental live and install ISO for the 12-inch MacBook in Japanese: its drivers (sound, keyboard, SSD, Bluetooth), lid sleep, and make-iso.sh |
 | pkg/ | building the NextBSD-ja package (make-pkg.sh, nbja, fontconfig) |
 
 ### Translating
@@ -184,7 +189,8 @@ login does.
 
 ## License
 
-The tools, dictionaries and package scripts: MIT (LICENSE). The changes
+The tools, dictionaries and package scripts: MIT (LICENSE). macbook12/ has files
+under BSD-2-Clause and GPL-2.0-or-later: see its README and each file's head. The changes
 in each repo, and libs-gui/Japanese.lproj, are under the license of the
 project they change. nextspace-j's dictionaries: GPL-3.0. The fonts in the
 package: SIL Open Font License.

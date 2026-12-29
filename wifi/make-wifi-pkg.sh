@@ -8,7 +8,7 @@ set -e
 out=${1:-$HOME}; here=$(cd "$(dirname "$0")" && pwd)
 : "${SRC:?}" "${SDK:?}" "${FW:?}"
 abi=$(cat "$SDK/KERNEL-ABI-VERSION"); kver=$(cat "$SDK/KERNEL-VERSION")
-name=NextBSD-wifi-macbook; ver=$kver.$(date +%Y%m%d)
+name=NextBSD-wifi-macbook; ver=$kver.${VER:-$(date +%Y%m%d)}
 share=/usr/local/share/nextbsd-wifi-macbook
 sum() { [ "$(sha256 -q "$FW/$1")" = "$2" ] || { echo "$1: not the expected file" >&2; exit 1; }; }
 sum brcmfmac4350c2-pcie.bin 423c2373faf403ce39c822312f8f4810e63f5b67ea62bfd60552af119591b115

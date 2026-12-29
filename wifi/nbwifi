@@ -20,7 +20,7 @@ remove)
 	echo "nbwifi: the driver is gone from the next start." ;;
 status)
 	[ -d "$E/$K" ] && echo "driver: in place" || echo "driver: not in place"
-	kextstat 2>/dev/null | grep -i brcmfmac || echo "loaded: no"
+	kextstat 2>/dev/null | grep -iE "brcmfmac|BroadcomFMAC" || echo "loaded: no"
 	pciconf -l 2>/dev/null | grep -iE "vendor=0x14e4 device=0x43(a3|b[abc])" || echo "BCM4350 or BCM43602: not found; this computer has:"
 	pciconf -lv 2>/dev/null | grep -B4 "class *= network" | grep -E "^[a-z]|device  " ;;
 *)	echo "usage: nbwifi apply|remove|status" >&2; exit 64 ;;
