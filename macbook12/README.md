@@ -34,7 +34,7 @@ NextBSD 27.0.0 Public Beta（ビルド 290、amd64）の公式のライブ ISO �
 
 ## 画面の文字の大きさ（HiDPI）
 
-文字が小さいときは、Terminal で次を実行すると、くっきりした2倍表示（HiDPI）になります。すぐ反映されます。
+文字が小さいときは、Terminal で次を実行すると、くっきりした2倍表示（HiDPI）にできます。
 
 ```
 /usr/libexec/WindowServer/wsctl display looks-like 1152x720
@@ -47,13 +47,18 @@ NextBSD 27.0.0 Public Beta（ビルド 290、amd64）の公式のライブ ISO �
 | `1440x900` | 細かめ |
 | `default` | 元に戻す |
 
-12インチ MacBook の画面（2304×1440）では、NextBSD は自動で2倍表示にしません。切り替える前から開いていたアプリはぼやけるので、開き直してください。設定は記憶されますが、ライブで使っているときは電源を切ると消えます。
+**そのあと、ログアウトしてログインし直すか、再起動してください。** 解像度はすぐ変わりますが、文字はそれまでぼやけたままです。
+
+- ライブで使っているときは、ログアウトしてください（名前は admin、パスワードは空のまま）。再起動すると設定が消えます。
+- インストールした後は、設定が記憶されます。
+
+12インチ MacBook の画面（2304×1440）では、NextBSD は自動で2倍表示にしません。
 
 ## 注意
 
 - **2015年モデルの音は、電源を切って入れ直した後に鳴ります。** 再起動だけでは鳴らないことがあります。スピーカーのアンプは、電源を入れたときに Mac 自身が一度だけ準備するためです。`nbmacbook status` に「codec fault」と出たら、システム終了してから電源を入れてください。
 - **スリープは軽いスリープです。** 画面とキーボードを止め、アプリを止めますが、メモリ以外の電源も入ったままです。閉じている間も電池は macOS より速く減ります（一晩でどれだけ減るかは、まだ測っていません）。放っておいて自動でスリープする機能はありません。フタを閉じても何もしないようにするには `sudo nbsleep lid off` です。
-- USB メモリから使っているときにログアウトすると、USB メモリが取り外されて操作できなくなることがあります。
+- NextBSD を USB メモリに**インストール**して使うと、ログアウトのときにその USB メモリが取り外されて操作できなくなります。先に `sudo nbkeepstick` を1回実行して、`sudo shutdown -r now` で再起動してください。この ISO のライブ起動では、仮想マシンで試したかぎり起きません。
 - NextBSD をアップデートすると、置き換えたファイルが元に戻ったり、ドライバが動かなくなったりすることがあります。
 - ライブで使っている間の変更は、電源を切ると消えます。
 
@@ -102,6 +107,6 @@ with the internal SSD already selected.**
   in macOS's. No sleep when idle. `sudo nbsleep lid off` turns it off.
 - The 2304x1440 screen starts at 1x. `/usr/libexec/WindowServer/wsctl display
   looks-like 1152x720` (or `1280x800`, `1440x900`; `default` undoes it) makes it
-  2x; open apps again afterwards.
+  2x; then log out and in again (live: admin, no password) for sharp text.
 - `drivers/hda/cs4208.c`, and so applehda.ko, is GPL-2.0-or-later, after
   thomas-shirley/macbook8.1-speaker-driver.
