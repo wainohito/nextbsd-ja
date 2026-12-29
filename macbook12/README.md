@@ -19,7 +19,7 @@ NextBSD 27.0.0 Public Beta（ビルド 290、amd64）の公式のライブ ISO �
 | 内蔵マイク | 使える | 未確認 | 未確認 |
 | フタを閉じてスリープ | 使える | 未確認 | 使える |
 
-- 実機で確かめたのは、同じドライバを NextBSD に入れた状態です。**この ISO ファイルそのもの**の起動と、日本語でのインストールは、仮想マシン（QEMU）で確かめました。
+- 表は、同じドライバを NextBSD に入れた実機での結果です。**この ISO そのもの**は、2017年モデルの実機と仮想マシン（QEMU）で動作を確かめました。日本語でのインストールは、仮想マシンで確かめました。
 - カーネルのドライバを含む試験版です。起動しなくなることや、データが壊れることもありえます。
 
 ## 使い方
@@ -95,8 +95,8 @@ NextBSD 27.0（amd64）の上で作ります。
 An unofficial, **experimental** live and install ISO of NextBSD 27.0.0 Public
 Beta (build 290, amd64) for the 12-inch MacBook, in Japanese: NextBSD's own ISO
 plus the packages above. The drivers were tried on a MacBook8,1 (2015) and a
-MacBook10,1 (2017), not on a MacBook9,1; the ISO file itself was started and
-installed from in QEMU. **Installing erases the disk, and the Installer opens
+MacBook10,1 (2017), not on a MacBook9,1; the ISO file itself runs on a
+MacBook10,1 and in QEMU, and was installed from in QEMU. **Installing erases the disk, and the Installer opens
 with the internal SSD already selected.**
 
 - Hold Option while switching the Mac on and choose "EFI Boot".
