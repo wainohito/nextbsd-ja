@@ -32,6 +32,23 @@ NextBSD 27.0.0 Public Beta（ビルド 290、amd64）の公式のライブ ISO �
 3. 日本語のデスクトップと「NextBSD へようこそ」が開きます。
 4. インストールするときは、開いた画面から進みます。**消すディスクをよく確かめてください。**
 
+## 画面の文字の大きさ（HiDPI）
+
+文字が小さいときは、Terminal で次を実行すると、くっきりした2倍表示（HiDPI）になります。すぐ反映されます。
+
+```
+/usr/libexec/WindowServer/wsctl display looks-like 1152x720
+```
+
+| 指定 | 見え方 |
+|---|---|
+| `1152x720` | 大きめ（画面のちょうど2倍で、一番くっきり） |
+| `1280x800` | 中くらい |
+| `1440x900` | 細かめ |
+| `default` | 元に戻す |
+
+12インチ MacBook の画面（2304×1440）では、NextBSD は自動で2倍表示にしません。切り替える前から開いていたアプリはぼやけるので、開き直してください。設定は記憶されますが、ライブで使っているときは電源を切ると消えます。
+
 ## 注意
 
 - **2015年モデルの音は、電源を切って入れ直した後に鳴ります。** 再起動だけでは鳴らないことがあります。スピーカーのアンプは、電源を入れたときに Mac 自身が一度だけ準備するためです。`nbmacbook status` に「codec fault」と出たら、システム終了してから電源を入れてください。
@@ -83,5 +100,8 @@ with the internal SSD already selected.**
   command at a time.
 - Closing the lid is a light sleep without S3; the battery drains faster than
   in macOS's. No sleep when idle. `sudo nbsleep lid off` turns it off.
+- The 2304x1440 screen starts at 1x. `/usr/libexec/WindowServer/wsctl display
+  looks-like 1152x720` (or `1280x800`, `1440x900`; `default` undoes it) makes it
+  2x; open apps again afterwards.
 - `drivers/hda/cs4208.c`, and so applehda.ko, is GPL-2.0-or-later, after
   thomas-shirley/macbook8.1-speaker-driver.
