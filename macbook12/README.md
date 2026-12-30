@@ -68,7 +68,7 @@ NextBSD 27.0.0 Public Beta（ビルド 290、amd64）の公式のライブ ISO �
 
 | パッケージ | 内容 |
 |---|---|
-| NextBSD-ja、NextBSD-ja-input | 日本語表示と日本語入力（Mozc） |
+| NextBSD-ja、NextBSD-ja-input | 日本語表示と日本語入力（標準は Mozc。「日本語入力」の設定か Dock で azooKey + Zenzai も選べます） |
 | NextBSD-wifi-macbook | Wi-Fi（[wifi/](../wifi/README.md)） |
 | NextBSD-macbook81 | キーボード、トラックパッド、特殊キー、Bluetooth、2015年モデルの内蔵 SSD と音（[drivers/](drivers)） |
 | NextBSD-sleep-macbook | フタを閉じるスリープ（[sleep/](sleep)） |
